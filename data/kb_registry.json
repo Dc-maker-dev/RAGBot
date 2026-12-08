@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kbs": [
+    {
+      "kb_id": "policy_cn_exam",
+      "dir": "data/builtin/policy_cn_exam",
+      "profile": "policy_notice",
+      "display_name": "行测公共知识库",
+      "description": "内置行测/政策资料库；所有登录账号可检索和提问，公共库只读。",
+      "shared": true
+    }
+  ]
+}

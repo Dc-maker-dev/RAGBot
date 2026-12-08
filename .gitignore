@@ -11,6 +11,9 @@ __pycache__/
 # 数据与生成物：不提交用户资料、向量库、日志、缓存
 data/*
 !data/README.md
+!data/kb_registry.json
+!data/builtin/
+!data/builtin/**
 incoming_raw/
 *.sqlite
 *.sqlite3
