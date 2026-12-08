@@ -6,7 +6,7 @@
       "dir": "data/kbs/policy_cn_exam",
       "profile": "policy_notice",
       "display_name": "行测公共知识库",
-      "description": "内置行测/政策公共资料库；所有登录账号可检索和提问，只有管理员可修改。"
+      "description": "公共行测/政策资料库；所有登录账号可检索和提问，只有管理员可修改。"
     }
   ]
 }
