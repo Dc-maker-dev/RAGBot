@@ -12,3 +12,4 @@ python-dotenv==1.0.1
 numpy==1.26.4
 PyYAML>=6.0
 requests>=2.31
+pytest>=8.0
