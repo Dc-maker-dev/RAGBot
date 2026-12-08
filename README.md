@@ -33,15 +33,25 @@ python --version
 
 应显示 `Python 3.11.x`。如果显示 3.13 也可以先试；遇到依赖问题再装 3.11。
 
-### 2. 下载代码
+### 2. 下载代码（需要 Git LFS）
+
+内置的行测知识库用 Git LFS 存储，约 320MB。Git for Windows 一般自带 LFS，先确认：
 
 ```powershell
-cd D:\
-git clone https://github.com/Dc-maker-dev/RAGBot.git
-cd RAGBot
+git lfs version
 ```
 
-没有 Git 就去 GitHub 页面点 **Code → Download ZIP**，解压到 `D:\RAGBot`。
+如果提示没有命令，先安装 Git LFS，再执行：
+
+```powershell
+git lfs install
+git clone https://github.com/Dc-maker-dev/RAGBot.git
+cd RAGBot
+git lfs pull
+```
+
+> 建议用 `git clone`，不要用 **Download ZIP**：ZIP 里的 LFS 文件可能是指针，知识库会残缺。
+> 如果只想要代码、不需要内置行测库，克隆后删除 `data/builtin` 和 `data/kb_registry.json` 即可。
 
 ### 3. 建虚拟环境并装依赖
 
