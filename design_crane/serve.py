@@ -890,9 +890,13 @@ def _auth_login(payload, ip=""):
 
 def _auth_register(payload, ip=""):
     acc = _accounts()
-    user, token = acc.register(str(payload.get("invite") or ""),
-                               str(payload.get("email") or ""),
-                               str(payload.get("password") or ""))
+    invite = str(payload.get("invite") or "").strip()
+    if invite:
+        user, token = acc.register(invite, str(payload.get("email") or ""),
+                                   str(payload.get("password") or ""))
+    else:
+        user, token = acc.register_open(str(payload.get("email") or ""),
+                                        str(payload.get("password") or ""))
     return {"ok": True, "token": token, "user": _user_payload(user)}
 
 

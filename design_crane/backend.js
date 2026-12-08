@@ -810,7 +810,7 @@ function accountSettingsBody() {
   }
   const q = (user.quota && user.quota.asks) || {};
   const left = q.limit === 0 ? '不限' : `${q.remaining ?? 0} 次`;
-  return `<div class="settings-account"><span class="settings-avatar">${esc((user.email || 'R')[0])}</span><div><strong>${esc(user.email)}</strong><small>今日剩余 ${left}${user.is_admin ? ' · 管理员' : ''}</small></div></div>
+  return `<div class="settings-account"><span class="settings-avatar">${esc((user.email || 'R')[0])}</span><div><strong>${esc(user.email)}</strong><small>今日剩余 ${left}</small></div></div>
     <h3 class="settings-group-title">修改邮箱</h3>
     <form class="dialog-form" id="settings-email-form">
       <input id="settings-email-new" class="field" type="email" required placeholder="新邮箱 name@example.com" autocomplete="email">
@@ -1001,7 +1001,7 @@ renderReference = function () {
 };
 
 // ---- 真实登录（覆盖 workspace.js 里那份字段全禁用的演示弹窗） ----
-// 邀请码注册：不接邮件服务，管理员用 scripts/auth_admin.py 发码。
+// 开放注册：不需要邀请码；每个部署自己用。
 auth = function (mode) {
   const isRegister = mode === 'register';
   showDialog(isRegister ? '创建账户' : '欢迎回来', `
@@ -1010,7 +1010,6 @@ auth = function (mode) {
       <button data-action="auth" data-mode="register" class="${isRegister ? 'active' : ''}">注册</button>
     </div>
     <form class="dialog-form" id="auth-form" data-mode="${isRegister ? 'register' : 'login'}">
-      ${isRegister ? '<label class="form-label" for="auth-invite">邀请码</label><input id="auth-invite" class="field" placeholder="XXXX-XXXX-XXXX" autocomplete="off" required>' : ''}
       <label class="form-label" for="auth-email">邮箱</label>
       <input id="auth-email" class="field" type="email" placeholder="name@example.com" autocomplete="username" required>
       <label class="form-label" for="auth-password">密码</label>
@@ -1018,9 +1017,9 @@ auth = function (mode) {
       <p class="form-error" id="auth-error" hidden></p>
       <button class="primary" type="submit">${isRegister ? '注册' : '登录'}</button>
     </form>
-    <p class="dialog-note">${isRegister ? '邀请码向管理员索取，一个码只能用一次。' : '登录后提问才会计入你的每日额度。'}</p>
+    <p class="dialog-note">${isRegister ? '直接注册即可；提问使用你自己的 API Key。' : '登录后提问才会计入你的每日额度。'}</p>
     <button class="text-button" data-action="enter-workspace">先看看（演示模式）</button>`);
-  ($('#auth-invite') || $('#auth-email')).focus();
+  $('#auth-email').focus();
 };
 
 document.addEventListener('submit', async (event) => {
@@ -1030,14 +1029,13 @@ document.addEventListener('submit', async (event) => {
   const mode = form.dataset.mode;
   const email = $('#auth-email').value.trim();
   const password = $('#auth-password').value;
-  const invite = $('#auth-invite') ? $('#auth-invite').value.trim() : '';
   const errorBox = $('#auth-error');
   const button = form.querySelector('button.primary');
   errorBox.hidden = true;
   button.disabled = true;
   try {
     const data = mode === 'register'
-      ? await RagbotApi.register(invite, email, password)
+      ? await RagbotApi.register('', email, password)
       : await RagbotApi.login(email, password);
     state.authUser = data.user;
     closeDialog();
@@ -1111,7 +1109,6 @@ function accountDialog() {
       <div class="account-row"><span>今日已问</span><strong>${q.used ?? 0} / ${limit}</strong></div>
       <div class="account-row"><span>今日剩余</span><strong>${q.limit === 0 ? '不限' : `${q.remaining ?? 0} 次`}</strong></div>
     </div>
-    ${state.authUser.is_admin ? '<p class="dialog-note">管理员：可上传资料，额度不限。</p>' : ''}
     <div class="dialog-actions"><button class="outline-button" data-action="settings-account">账号设置</button><button class="primary" data-action="logout">退出登录</button></div>`);
 }
 

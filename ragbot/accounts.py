@@ -226,6 +226,32 @@ def issue_invite(note: str = "") -> str:
     return code
 
 
+def register_open(email: str, password: str) -> tuple[User, str]:
+    """开放注册：不需要邀请码；每个部署自己用，账号权限相同。"""
+    email = _check_email(email)
+    password = _check_password(password)
+    salt = secrets.token_hex(16)
+    with _LOCK:
+        conn = _conn()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            if _find_by_email(conn, email) is not None:
+                raise AuthError("这个邮箱已经注册过了")
+            uid = uuid.uuid4().hex
+            conn.execute(
+                "INSERT INTO users(id,email,pass_hash,salt,created_at,status,is_admin,daily_quota)"
+                " VALUES(?,?,?,?,?,?,0,?)",
+                (uid, email, _hash_password(password, salt), salt, time.time(),
+                 _STATUS_ACTIVE, DEFAULT_ASKS),
+            )
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        token = _issue_token(conn, uid)
+        return User(uid, email, False, DEFAULT_ASKS, _STATUS_ACTIVE), token
+
+
 def register(code: str, email: str, password: str) -> tuple[User, str]:
     email = _check_email(email)
     password = _check_password(password)

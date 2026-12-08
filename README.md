@@ -14,7 +14,7 @@
 - **对比表格**：地区/年度/实体对比会出结构化表格，并保留出处。
 - **学术论文**：有目录的 PDF 按目录切章节，参考文献/致谢不入库。
 - **翻译**：在原文里选中英文段落，点浮出的「译」，弹出中文译文。
-- **多账号**：邮箱密码登录、邀请码注册、每日额度；每个账号可以填自己的 API Key。
+- **多账号**：邮箱密码登录、开放注册、每日额度；每个账号填自己的 API Key。
 - **流式回答**：边生成边渲染 Markdown 和公式（KaTeX 已内置，离线可用）。
 
 ---
@@ -57,33 +57,7 @@ pip install -r requirements-web.txt
 pip install -r requirements-web.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-### 4. 填 API Key
-
-```powershell
-copy .env.example .env
-notepad .env
-```
-
-把 `ZHIPUAI_API_KEY=` 后面填上你的智谱 Key，保存。
-
-> 也可以在启动后登录，到「设置 → API 接入」里填自己的 Key。两种方式二选一。
-
-### Key 谁来付（重要）
-
-- **管理员 / owner**：默认使用 `.env` 里的服务器 Key；
-- **普通账号**：必须到「设置 → API 接入」填自己的智谱 Key，否则提问/上传/翻译会提示缺少 Key；
-- 邀请码只创建账号，**不会共享 owner 的 Key**；
-- 如果确实想让所有账号共用服务器 Key，设环境变量 `RAGBOT_ALLOW_SERVER_KEY_FOR_ALL=1`（不推荐，会烧 owner 的额度）。
-
-### 5. 建管理员账号
-
-```powershell
-python scripts/auth_admin.py init --email 你的邮箱 --password 你的密码
-```
-
-密码至少 8 位。这个账号是管理员，可以上传、删除和管理所有资料。
-
-### 6. 启动
+### 4. 启动
 
 ```powershell
 python design_crane\serve.py --port 8863
@@ -93,14 +67,25 @@ python design_crane\serve.py --port 8863
 
 **<http://127.0.0.1:8863>**
 
-### 7. 第一次使用
+### 5. 注册并登录
 
-1. 用刚才的管理员邮箱和密码登录；
-2. 左侧点「资料」→「添加资料」；
-3. 选一个 PDF/TXT/MD/DOCX，资料类型选「自动识别」；
-4. 上传并解析，等状态完成；
-5. 回到「对话」，点输入框左侧 `＋` 选择刚建的知识库；
-6. 输入问题，回车。
+打开页面 → 点「注册」→ 填邮箱和密码（至少 8 位）→ 直接进入工作区。
+
+**不需要邀请码，也不需要建管理员账号。** 每个部署自己注册一个普通账号即可。
+
+### 6. 填自己的 API Key
+
+登录后：左下角头像 →「设置」→「API 接入」→ 粘贴你自己的智谱 Key → 测试连接 → 保存。
+
+> 费用走你的智谱账号。服务器 `.env` 里的 Key 默认只作为本机兜底，普通账号不会自动使用；不要把自己的 Key 提交到 Git。
+
+### 7. 上传资料并提问
+
+1. 左侧点「资料」→「添加资料」；
+2. 选一个 PDF/TXT/MD/DOCX，资料类型选「自动识别」；
+3. 上传并解析，等状态完成；
+4. 回到「对话」，点输入框左侧 `＋` 选择刚建的知识库；
+5. 输入问题，回车。
 
 ---
 
@@ -113,10 +98,8 @@ cd RAGBot
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-web.txt
-cp .env.example .env
-# 编辑 .env，填 ZHIPUAI_API_KEY
-python scripts/auth_admin.py init --email 你的邮箱 --password 你的密码
 python design_crane/serve.py --port 8863
+# 浏览器打开 http://127.0.0.1:8863 → 注册 → 设置里填自己的 Key
 ```
 
 打开 <http://127.0.0.1:8863>。
@@ -127,9 +110,8 @@ python design_crane/serve.py --port 8863
 
 - 每个账号上传的知识库，**默认只有自己可见**；
 - **行测公共知识库**（可选导入）标记为公共库，所有登录账号都可以检索和提问；
-- 管理员可以在「资料」里看到并管理所有知识库；
-- 普通账号不能读取、提问、查看原文或删除别人的私有库；
-- 上传、改名、删除自己的库由本人完成；公共库只有管理员能改。
+- 账号不能读取、提问、查看原文或删除别人的私有库；
+- 上传、改名、删除自己的库由本人完成；公共库只读；
 
 当前版本按个人使用设计；多账号只用于测试隔离和额度。
 
@@ -149,15 +131,9 @@ python scripts/share_kb.py import --zip policy_cn_exam.zip
 
 ---
 
-## 五、多账号测试（可选）
+## 五、别人来测试（可选）
 
-如果你需要让别人登录测试隔离和额度：
-
-```powershell
-python scripts/auth_admin.py invite --note "测试账号"
-```
-
-把生成的邀请码发给对方。对方打开你的地址 → 注册 → 登录即可。
+不需要邀请码。把你的地址发给对方，对方打开 → 注册 → 登录 → 在设置里填自己的 Key 即可。
 
 同一台机器开给局域网访问：
 
@@ -208,7 +184,7 @@ pytest tests -q
 - 首次生成思维导图需要一次模型调用（约 20–30 秒），之后读缓存。
 - 知识网络是词共现统计，不是人工整理的知识本体。
 - 单进程 + 本地 SQLite/Chroma，适合个人和小范围使用；高并发公网服务需要换 Postgres/对象存储/任务队列。
-- 单账号上传的资料只对自己可见；管理员例外。公开运营仍需 HTTPS、Key 加密、计费与合规评估。
+- 单账号上传的资料只对自己可见。公开运营仍需 HTTPS、Key 加密、计费与合规评估。
 
 ---
 
