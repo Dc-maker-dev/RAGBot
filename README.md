@@ -88,6 +88,21 @@ data/
 
 > `data/` 不会进 Git。语料、向量库和账号数据请通过你自己的私有渠道分发。
 
+### 分发公共知识库（例如行测主库）
+
+知识库目录太大，不适合放 GitHub。用一个离线压缩包私下分发：
+
+```bash
+# 在有库的机器上
+python scripts/share_kb.py export --kb policy_cn_exam --out policy_cn_exam.zip
+
+# 在组员的机器上
+python scripts/share_kb.py import --zip policy_cn_exam.zip
+```
+
+导入后，这个实例上的所有登录成员都能在「资料」里看到并使用它；同一台服务器不需要每人复制一份。
+
+
 ## 目录结构
 
 ```text
