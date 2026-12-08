@@ -1958,8 +1958,7 @@ if __name__ == "__main__":
     else:
         try:
             if _accounts().count_users() == 0:
-                print("还没有任何账号。先建管理员：\n"
-                      "  python scripts/auth_admin.py init --email 你的邮箱 --password 密码", flush=True)
+                print("还没有任何账号。打开页面注册即可使用（无需邀请码）。", flush=True)
         except Exception:                                        # noqa: BLE001
             traceback.print_exc()
     handler = partial(Handler, directory=str(BASE))

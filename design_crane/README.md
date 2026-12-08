@@ -16,7 +16,7 @@
 - 对话：<http://127.0.0.1:8863/#chat>
 - 资料：<http://127.0.0.1:8863/#materials>
 
-仅监听本机回环地址；不自动打开 GUI。鉴权、模型、向量库、上传及配额沿用现有项目配置。登录入口在封面，后台接口仍要求登录。上传、文档删除限管理员，不改变既有权限。
+仅监听本机回环地址；不自动打开 GUI。鉴权、模型、向量库、上传及配额沿用现有项目配置。登录入口在封面，后台接口仍要求登录。上传、文档删除由资料所有者操作；公共库只读。
 
 ## 产品布局
 
@@ -41,7 +41,7 @@
 | `POST /api/workspace` | 带 revision 的保存；冲突返回 409 |
 | `GET /api/library/overview?ids=a,b` | 所选知识库的介绍、导读与类型联系 |
 | `GET /api/library/kb/<id>?source=&q=&offset=` | 已解析原文、文档清单、全文匹配和分段阅读 |
-| `POST /api/library/remove-source` | 管理员删除一个明确确认的文档来源 |
+| `POST /api/library/remove-source` | 资料所有者删除一个明确确认的文档来源 |
 
 原 `/api/ask`、`/api/task`、`/api/search`、`/api/upload`、`/api/job/<id>`、反馈、轨迹和考试资料接口保持兼容。
 
