@@ -1,0 +1,19 @@
+id: literary
+name: 文学叙事
+version: 1
+detect:
+  rules:
+    - 长篇文本，低标题密度
+    - 段落较长且有明显对话
+  need: 2
+chunk:
+  strategy: paragraph_pack
+  params: {target_chars: 700, overlap_paras: 1}
+metadata:
+  required: [source_file, doc_type]
+  optional: [para_start, para_end, title]
+retrieval: {k: 12, filters: [source_file], compare: false, rerank_pool: 30}
+prompt: prompts/literary_qa.md
+judge:
+  engine: pending_literary_judge
+  note: 仅切片种子配置；检索参数待真实评测确认，提示词与判据均未接线

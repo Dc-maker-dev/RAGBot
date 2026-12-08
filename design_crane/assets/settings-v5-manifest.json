@@ -1,0 +1,8 @@
+{
+  "generator": "built-in image_gen",
+  "asset": "background-settings-sand-martin.webp",
+  "source": "exec-498a7151-71d3-422c-962d-28835ee807c4.png",
+  "prompt": "Use case: illustration-story. Generate a horizontal 3:2 settings background, refined abstract editorial print in the exact visual spirit of the shown cover: geometric elongated bird silhouettes made of slate-blue and faded terracotta planes, subtle stippled grain, muted sage grey, warm ivory matte paper. Subject is an imagined sand martin / swallow in free flight, more expressive than literal anatomy. Two small abstract soaring swallow silhouettes on far RIGHT only, swept angular wings, elegant forked tail, no detailed eyes, no literal feather engraving. Most of the image is fine expressive LINEWORK: large incomplete orbital arcs, long thin sweeping flight paths crossing diagonally, a few broken curved contours, delicate measurement ticks without numerals. Color-changing fine lines from slate blue through muted copper. Airy asymmetric composition, left 65% blank for settings controls. Match cover's abstract layered printmaking and map-circle poetry, not Victorian field-guide realism. No grass, no reeds, no branches, no plants, no vegetation, no scenery, no landscapes, no text, no letters, no watermark, no UI. Birds subordinate to spatial lines. A restrained artful cartographic composition with generous warm ivory negative space.",
+  "transparent_background": false,
+  "note": "Revised per user: abstract swallow silhouettes, no plants, expressive linework."
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "kbs": [
+    {
+      "kb_id": "policy_cn_exam",
+      "dir": "data/kbs/policy_cn_exam",
+      "profile": "policy_notice",
+      "display_name": "行测公共知识库",
+      "description": "团队共用的行测/政策资料库；由管理员维护，所有登录成员可检索和提问。"
+    }
+  ]
+}

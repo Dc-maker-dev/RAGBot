@@ -1,0 +1,19 @@
+id: legal_contract
+name: 法规合同
+version: 1
+detect:
+  rules:
+    - 正文具有第X条的独立条款结构
+    - 正文出现合同主体、权利义务或责任用语
+  need: 2
+chunk:
+  strategy: clause
+  params: {}
+metadata:
+  required: [source, clause_no]
+  optional: [chapter, source_url, title]
+retrieval: {k: 12, filters: [source, clause_no], compare: false, rerank_pool: 30}
+prompt: prompts/legal_contract_qa.md
+judge:
+  engine: pending_legal_contract_judge
+  note: 民法典实测1150个行首条款，养老合同16条；clause保持整条，不设硬长度截断。提示词及判据均为未接线引用，检索参数沿用种子配置，未做检索质量调参。

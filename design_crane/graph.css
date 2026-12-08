@@ -1,0 +1,62 @@
+/* 知识网络：术语 + 同片共现，力导向布局 */
+.graph-page{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:20px;align-items:start}
+.graph-page:not(.has-selection){grid-template-columns:minmax(0,1fr)}
+.graph-page:not(.has-selection) .graph-panel{display:none}
+.graph-page>.page-title,.graph-page>.graph-toolbar{grid-column:1/-1}
+.graph-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
+.graph-toolbar .field{height:36px;min-width:140px}
+.graph-stats{margin-left:auto;font-size:11px;color:var(--muted)}
+.graph-stage{position:relative;height:min(68vh,660px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--paper) 94%,#fff);overflow:hidden}
+.graph-svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.graph-svg:active{cursor:grabbing}
+.graph-link{stroke:color-mix(in srgb,var(--blue) 42%,var(--line));stroke-linecap:round;transition:opacity .2s}
+.graph-node{cursor:pointer}
+.graph-dot{stroke:color-mix(in srgb,#fff 75%,var(--line));stroke-width:1.5;transition:stroke .18s,filter .18s,r .18s}
+.graph-node:hover .graph-dot,.graph-node.hover .graph-dot{stroke:var(--rust);stroke-width:2;filter:drop-shadow(0 3px 8px #31352f33)}
+.graph-node.active .graph-dot{stroke:var(--rust);stroke-width:2.4;filter:drop-shadow(0 4px 12px #31352f40)}
+.graph-node.dim{opacity:.16}
+.graph-label{font:11px var(--sans);fill:#34424a;pointer-events:none;transition:opacity .2s;paint-order:stroke;stroke:color-mix(in srgb,var(--paper) 92%,#fff);stroke-width:3px;stroke-linejoin:round}
+.graph-node.active .graph-label,.graph-node.hover .graph-label{fill:var(--ink);font-weight:600}
+.graph-controls{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:7px}
+.graph-controls button{width:36px;height:36px;border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:color-mix(in srgb,#fff 94%,transparent);color:#3f4a63;font:16px/1 var(--sans);box-shadow:0 4px 14px #31352f1f;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.graph-controls button:hover{transform:translateY(-1px);box-shadow:0 7px 18px #31352f2b}
+.graph-panel{position:sticky;top:86px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,#fff 90%,var(--paper));padding:18px 18px 16px;min-height:180px}
+.graph-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.graph-panel h2{font:18px/1.5 var(--serif);margin:0;overflow-wrap:anywhere}
+.graph-panel header button{width:24px;height:24px;border-radius:50%;color:var(--muted);font-size:16px;line-height:1;flex-shrink:0}
+.graph-panel header button:hover{background:var(--soft);color:var(--ink)}
+.graph-panel-meta{margin:8px 0 14px;font-size:11px;color:var(--muted)}
+.graph-panel-empty{margin:0;font-size:12px;line-height:1.9;color:var(--muted)}
+.graph-neighbor-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.graph-neighbor-list button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:12px;transition:background .15s,transform .15s}
+.graph-neighbor-list button:hover{background:var(--sage);transform:translateY(-1px)}
+.graph-neighbor-list small{color:var(--muted);font-size:10px}
+.graph-ask{width:100%}
+.graph-empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px}
+@media(max-width:1100px){.graph-page{grid-template-columns:1fr}.graph-panel{position:static;grid-column:1}.graph-stage{height:62vh}}
+@media(max-width:767px){.graph-toolbar .field{min-width:120px}.graph-stats{width:100%;margin-left:0}.graph-stage{height:56vh}}
+/* 思维导图（概念图） */
+.mindmap-page{position:relative}
+.mindmap-toolbar{display:flex;gap:10px;align-items:center;margin:16px 0 12px}
+.mindmap-toolbar .field{height:36px;min-width:180px}
+.mindmap-stage{position:relative;height:min(68vh,660px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--paper) 94%,#fff);overflow:hidden}
+.mindmap-stage svg.mind{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.mindmap-stage svg.mind:active{cursor:grabbing}
+.mind-panel{position:absolute;right:26px;top:150px;width:min(330px,34vw);max-height:calc(68vh - 30px);overflow:auto;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,#fff 92%,var(--paper));padding:18px 20px;box-shadow:0 18px 50px #31352f1f;z-index:3}
+.mind-panel header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mind-panel h2{font:18px/1.5 var(--serif);margin:0}
+.mind-panel header button{color:var(--muted);font-size:18px;line-height:1}
+.mind-summary{margin:10px 0 14px;font-size:12px;line-height:1.9;color:var(--ink)}
+.mind-related{display:grid;gap:12px}
+.mind-related article{border-left:2px solid var(--sage);padding-left:11px}
+.mind-related small{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.mind-related p{font-size:12px;line-height:1.85;color:var(--ink)}
+.mind-panel-note{margin:0;font-size:12px;line-height:1.8;color:var(--muted)}
+.mind-panel-empty{display:none}
+.mindmap-page.has-panel .mindmap-stage{margin-right:360px}
+@media(max-width:1100px){.mindmap-page.has-panel .mindmap-stage{margin-right:0}.mind-panel{position:static;width:auto;max-height:none;margin-top:14px}}
+@media(max-width:767px){.mindmap-toolbar .field{min-width:140px}.mindmap-stage{height:58vh}}
+.map-tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--paper);margin:14px 0 0}
+.map-tabs button{padding:7px 16px;border-radius:8px;font-size:12px;color:var(--muted);transition:background .15s,color .15s}
+.map-tabs button:hover{color:var(--ink)}
+.map-tabs button.active{background:var(--soft);color:var(--ink)}

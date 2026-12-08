@@ -1,0 +1,78 @@
+/* 后端接入新增的少量样式：沿用原配色变量，不引入新字体或新色板 */
+.menu-note{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.demo-kb-choice.selected{background:var(--sage);color:var(--rust)}
+.demo-kb-choice.selected svg{color:var(--rust)}
+.retrieval-hit{border-top:1px solid var(--line);padding:14px 2px}
+.retrieval-hit:first-child{border-top:0}
+.retrieval-hit header{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.retrieval-hit header strong{color:var(--ink);font-weight:500}
+.retrieval-hit p{font-size:13px;line-height:1.8;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.job-state{color:var(--muted);margin-left:auto;font-size:11px}
+/* 回答卡片：证据等级 / 结构化结果（2026-11-26） */
+.answer-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:11px;color:var(--muted);padding:6px 0 2px;letter-spacing:.3px}
+.answer-badge{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:20px;border:1px solid var(--line);background:var(--paper);font-size:11px;color:var(--muted)}
+.answer-badge:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75}
+.answer-badge.high{color:var(--blue);border-color:#b9c6c2}
+.answer-badge.medium{color:#8a6a2f;border-color:#d9c8a4}
+.answer-badge.low{color:var(--rust);border-color:#d7b8aa}
+.answer-table{margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--white);padding:12px 14px;overflow:auto}
+.answer-table-tag{font:9px/1.6 var(--mono);letter-spacing:1.6px;color:var(--rust)}
+.answer-table table{margin-top:6px;white-space:nowrap;font-size:12px}
+.answer-table th{font-size:11px;color:var(--muted);font-weight:400;padding:6px 14px 6px 0;border-bottom:1px solid var(--line);text-align:left}
+.answer-table td{padding:6px 14px 6px 0;border-bottom:1px solid #efecdf;text-align:left}
+.answer-table tr:last-child td{border-bottom:0}
+.answer-table-value{margin:6px 0 0;font:22px/1.5 var(--serif);color:var(--ink)}
+/* 密集阅读页（记录/成绩单）把背景纹样压淡 */
+.workspace.dense-page .scene-backdrop{opacity:.12}
+/* 问答记录 */
+.records-summary{display:flex;flex-wrap:wrap;gap:34px;margin:0 0 22px}
+.records-summary div{display:flex;flex-direction:column;gap:2px}
+.records-summary span{font-size:11px;color:var(--muted);letter-spacing:.5px}
+.records-summary strong{font:22px/1.3 var(--serif)}
+.records-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.records-chip{min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--muted)}
+.records-chip:hover{background:var(--soft);color:var(--ink)}
+.records-chip.active{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.records-question{white-space:normal;max-width:430px}
+.records-question span{display:block;line-height:1.65}
+.records-question small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.records-verdict{font-size:14px}
+/* 成绩单 / 信任页 */
+.trust-headline{margin:-8px 0 30px;max-width:720px;font-size:13px;line-height:1.9;color:var(--muted)}
+.trust-section{padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+.trust-section:last-of-type{border-bottom:0}
+.trust-caption{margin:-6px 0 18px;max-width:760px;font-size:12px;line-height:1.8;color:var(--muted)}
+.trust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.trust-item{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--white);padding:16px 18px 14px}
+.trust-item header{display:flex;align-items:center;gap:8px;margin-bottom:2px;font-size:11px;color:var(--muted)}
+.trust-kind{padding:1px 8px;border:1px solid var(--line);border-radius:20px;font:9px/1.7 var(--mono);letter-spacing:1.2px;color:var(--muted)}
+.trust-kind.real{color:var(--rust);border-color:#d7b8aa}
+.trust-kind.frozen{color:var(--blue);border-color:#b9c6c2}
+.trust-metric{font:28px/1.4 var(--serif);color:var(--ink)}
+.trust-item small{font-size:11px;color:var(--muted)}
+.trust-item p{margin:6px 0 0;font-size:12px;line-height:1.8;color:var(--ink)}
+.trust-item footer{margin-top:auto;padding-top:10px;font:10px/1.7 var(--mono);letter-spacing:.3px;color:var(--muted);overflow-wrap:anywhere}
+.trust-list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.trust-list li{position:relative;padding-left:16px;font-size:13px;line-height:1.8;color:var(--ink)}
+.trust-list li:before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--rust)}
+/* 官方例题 / 卷面结构 */
+.examples-search{display:flex;gap:10px;margin-bottom:14px}
+.examples-search .field{flex:1;min-width:0}
+.examples-list{display:flex;flex-direction:column;gap:14px}
+.example-card{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:16px 18px 12px}
+.example-card header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.example-origin{font-size:11px;color:var(--muted)}
+.example-question{font-size:13px;line-height:1.9;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto}
+.example-answer{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.example-answer strong{display:block;margin-bottom:6px;font-size:10px;letter-spacing:1px;color:var(--rust)}
+.example-answer p{font-size:13px;line-height:1.9;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.example-card footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:11px;color:var(--muted)}
+.example-card footer .text-button{min-height:30px;padding:3px 10px;font-size:12px;color:var(--blue)}
+.example-source{font:10px/1.6 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.example-also{font-size:11px;color:var(--muted)}
+.examples-more{display:flex;justify-content:center;margin-top:20px}
+.module-tag{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border:1px solid var(--line);border-radius:20px;font-size:11px;color:var(--muted);white-space:nowrap}
+.structure-modules{white-space:normal;max-width:330px}
+.page-content code{font:11px/1.6 var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px}
+@media(max-width:767px){.examples-search{flex-direction:column}.example-question{max-height:none}.structure-modules{max-width:none}}
+@media(max-width:767px){.records-summary{gap:20px}.records-summary strong{font-size:19px}.trust-metric{font-size:24px}}

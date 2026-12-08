@@ -1,0 +1,20 @@
+id: textbook
+name: 教材考点
+version: 1
+detect:
+  rules:
+    - 正文有定义、定理、例题或解答
+    - 正文具有教学章节和考点结构
+  need: 2
+chunk:
+  strategy: heading_tree
+  params: {max_chars: 700, overlap: 1}
+  post: merge_small
+metadata:
+  required: [source, chapter]
+  optional: [title, source_url]
+retrieval: {k: 12, filters: [source, chapter], compare: false, rerank_pool: 30}
+prompt: prompts/textbook_qa.md
+judge:
+  engine: pending_textbook_judge
+  note: 马原笔记实测78块，采用700字软目标及相邻碎条合并。仅验证切片，检索参数未优化，提示词和判据均未接线。

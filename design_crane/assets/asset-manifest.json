@@ -1,0 +1,47 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "name": "compass-mark",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Transparent isolated small brand icon, a minimal compass rose: one fine circular rim, four clear directional points and a diagonal two-tone needle, slate blue and burnt sienna. Bold enough to read at 28px. Flat restrained silkscreen texture. No letters, no labels, no birds, no realistic metal, no shadows. Square canvas, centered, generous transparent margin.",
+      "transparent": true,
+      "file": "compass-mark.webp",
+      "source": "exec-4aff1f71-82c5-47d2-bec7-0fa0f0efcb6c.png"
+    },
+    {
+      "name": "feather-mark",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Transparent isolated icon of one slender diagonal feather, pointed upper right. Simple clear outline with a central quill and five delicate branches each side. Slate blue linework with a subtle warm sienna tip, elegant etched pen drawing, designed readable at 26px. NO compass, no birds, no circle, no text, no filled background. Square canvas.",
+      "transparent": true,
+      "file": "feather-mark.webp",
+      "source": "exec-943c1e14-9192-4d40-8072-c50d47310c93.png"
+    },
+    {
+      "name": "background-chat",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Wide horizontal background for a quiet chat workspace. Mostly empty warm ivory #faf8f1 paper, with about 75 percent of the CENTER and TOP LEFT completely blank for reading. Only at far right and lower edges: fine curved migration routes in subtly changing sage, slate and faded sienna, a few small landing-site irregular shore outlines and route-node circles joined by long dashed trajectories. Airy, asymmetrical, sparse, very light contrast, no birds, no compasses, no symbols in the center, no readable text. Landscape 3:2.",
+      "transparent": false,
+      "file": "background-chat.webp",
+      "source": "exec-1cbbd11e-8c1f-40af-8208-fdf5e57480b6.png"
+    },
+    {
+      "name": "background-materials",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Wide horizontal background for documents and knowledge management. Mostly empty warm ivory #faf8f1 paper, about 75 percent central space completely empty. A refined cluster of fine irregular topographic contour lines and branching river tributaries hugs the lower right edge, with a few faint contour hints at upper left. Hairline transitions from desaturated slate into sage and muted ochre. Calm cartographic linework, large unmarked blank space for forms, no birds, no compass, no words, no UI. Landscape 3:2.",
+      "transparent": false,
+      "file": "background-materials.webp",
+      "source": "exec-8b6ea07a-f508-4e59-bc1e-2792f8f0c622.png"
+    },
+    {
+      "name": "background-retrieval",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Wide horizontal background for a knowledge retrieval page. Huge blank warm ivory #faf8f1 center occupying 75 percent. Delicate coordinate crosshairs, short index ticks, tiny editorial index marks A1 and B2 arranged ONLY along the far right and lower edges, with thin broken alignment rules, sparse slate-grey to burnt-sienna linework. Soft subtle paper print texture, low contrast, no charts, no map imagery, no compasses, no birds, no text blocks or UI. Landscape 3:2.",
+      "transparent": false,
+      "file": "background-retrieval.webp",
+      "source": "exec-ab61203b-b7fb-402f-81ce-c229a0956070.png"
+    },
+    {
+      "name": "background-reference",
+      "prompt": "Natural-history atlas / migration cartography, matching a warm ivory editorial cover with muted slate blue-grey, soft sage and burnt sienna. Fine etched hairline illustration, subtle matte paper grain inside strokes, elegant original artwork. No UI, no watermark, no logo, no paragraphs. Wide horizontal background for three reference reading pages sharing one illustration. Mostly blank warm ivory #faf8f1 paper, 75 percent center empty. At far lower right, a large PARTIALLY CROPPED elaborate nautical direction dial: concentric etched direction tick marks, an airy eight-point wind rose and fine angular orientation arcs. This ornamental archive compass must be clearly different from a small circular brand compass icon: large open linework, complex many ticks, no filled needle, no heavy rim. Subtle slate, sage and faded sienna transitions in line color. No readable letters, no numbers, no birds, no UI. Landscape 3:2.",
+      "transparent": false,
+      "file": "background-reference.webp",
+      "source": "exec-7d16ad54-5ce8-404a-95d8-f1cbafe89908.png"
+    }
+  ]
+}

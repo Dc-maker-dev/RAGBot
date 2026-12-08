@@ -1,0 +1,17 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "name": "background-examples",
+      "prompt": "Wide horizontal quiet editorial background for official practice examples in a Chinese knowledge workspace. Natural-history atlas and etched cartography style, warm ivory #faf8f1 paper, desaturated slate-blue, sage and faded terracotta linework, delicate matte paper grain. About 75% of center and left completely blank for reading. ONLY along far upper-right and right edge: an airy antique celestial navigation compass, off-center four-point angular wind rose, separated open quadrant arcs and sparse long direction ticks, tiny muted rust locator dots. Distinct from a circular brand logo and distinct from a dense eight-point bottom-right compass. Elegant sparse line drawing, no birds, no plants, no UI, no letters, no numbers, no text, no watermark. Landscape 3:2.",
+      "file": "background-examples.webp",
+      "source": "exec-8c86b172-b849-4e72-934e-6623818647d3.png"
+    },
+    {
+      "name": "background-structure",
+      "prompt": "Wide horizontal quiet editorial background for exam structure reference in a Chinese knowledge workspace. Natural-history atlas and etched cartography style, warm ivory #faf8f1 paper, desaturated slate-blue, sage and faded terracotta linework, delicate matte paper grain. About 75% of center and upper-left completely blank for reading. Along bottom edge and lower-right only: an unusual octagonal surveyor's compass dial seen flat, open geometric eight-sided outer boundary with fine subdivided bearing ticks, slender twelve-point geometric orientation star, incomplete nested polygon arcs and a few faded guide rules. Different from a small circular brand logo, different from a round nautical compass and a celestial open quadrant. Elegant very fine hairlines, subdued color variation. No birds, plants, UI, readable letters, numbers, text or watermark. Landscape 3:2.",
+      "file": "background-structure.webp",
+      "source": "exec-77d89239-3ebc-4f70-a507-25a63e4fd2e9.png"
+    }
+  ]
+}

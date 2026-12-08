@@ -1,0 +1,8 @@
+{
+  "generator": "built-in image_gen",
+  "asset": "background-settings-portrait.webp",
+  "source": "exec-88e3cbed-734b-4232-adb5-6deb56b31740.png",
+  "reference": "background-settings-sand-martin.webp",
+  "prompt": "Create a PORTRAIT 2:3 responsive art-direction variant of the reference image for a mobile settings background. Preserve the same abstract sand-martin / swallow silhouettes, slate-blue and faded terracotta layered stippled print texture, warm ivory paper, and delicate long orbital and flight-path lines with a few fine ticks. No grass, no plants, no realism, no text. Recompose rather than crop: place one small complete bird near top-right (above y=22%), the other complete bird near bottom-right (below y=80%), both entirely inside safe margins, long sweeping open arcs connect them along outer right and left margins. Central 70% of the portrait canvas from y=25 to y=75 should be almost empty warm ivory, for a centered settings panel. Keep both birds fully visible and all significant parts within canvas with 7% outer safe margin. Fine expressive varied-color linework, refined spatial composition. The desktop source must remain unchanged; deliver a new portrait companion, no UI or frames.",
+  "transparent_background": false
+}

@@ -1,0 +1,53 @@
+# RAGbot 项目依赖
+# 基于 Datawhale llm-universe 教程（https://github.com/datawhalechina/llm-universe）精简
+# 环境：conda env ragbot, Python 3.11.16   已实测通过（2026-09-12）
+
+# ---- LangChain 核心（教程锁定 2024 版本，必须 Python 3.11）----
+langchain==0.3.0
+langchain-community==0.3.0
+langchain-text-splitters==0.3.0
+langchain-core==0.3.0
+langchain-openai==0.2.0
+langchain-chroma==0.1.4
+
+# ---- 大模型 SDK ----
+zhipuai==2.1.5.20250106          # 智谱 GLM（本项目主用）
+qianfan==0.4.12.3                # 百度文心（备用）
+spark-ai-python==0.4.5           # 讯飞星火（备用）
+
+# ---- 文档解析 ----
+pymupdf==1.25.3                  # PDF 解析（教程 C3 用的就是 PyMuPDFLoader）
+unstructured==0.16.23            # Markdown 解析（教程 C3 的 UnstructuredMarkdownLoader 依赖它）
+markdown==3.7
+
+# ---- 界面与工具 ----
+streamlit==1.43.0                # Web 界面
+python-dotenv==1.0.1             # 读 .env
+jieba==0.42.1                    # 中文分词（擂台 BM25 要用）
+jupyter==1.1.1                   # 跑教程 notebook（第 0 周验收要它，教程 requirements 里没写）
+
+# ---- 擂台扩展（教程没有，我们自己加的）----
+rank-bm25==0.2.2                 # BM25 关键词检索
+
+# ---- 数据采集（教程没有，我们自己加的）----
+requests==2.34.2                 # HTTP 抓取
+beautifulsoup4==4.15.0           # HTML 解析（import 名是 bs4 —— 别写 bs4==，pip 装不到）
+olefile==0.47                    # 读 WPS/Word 的 .doc（antiword 解不了的那种）
+playwright==1.63.0               # 真实浏览器，抓 JS 渲染的政府网站
+# ▲ playwright 装完**还要另外下浏览器内核**（约 130MB），国内直连会卡死：
+#     set PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
+#     python -m playwright install chromium
+#   本机已装好，重装环境时别漏这一步。
+
+# ---- 分析与出图 ----
+numpy==1.26.4                    # 向量运算（最近邻统计要用）
+matplotlib==3.11.2               # t-SNE 图 + 结果表出图
+scikit-learn==1.9.1              # TSNE 降维
+pillow==11.3.0                   # 图片缩放/格式转换
+
+# ⚠️ 关于 pydantic：
+# 教程原本锁 pydantic==2.10.6，但 unstructured==0.16.23 会把它顶到 2.13.5。
+# 实测 2.13.5 下 langchain 0.3.0 + Chroma 全链路正常（已跑通冒烟测试），故不再锁死。
+# 若以后出现 langchain 校验报错，第一嫌疑就是这里。
+
+# ⚠️ 完整可复现清单见 requirements-lock.txt（pip freeze 导出，234 个包）

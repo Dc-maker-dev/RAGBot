@@ -1,0 +1,33 @@
+# 本地环境
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 数据与生成物：不提交用户资料、向量库、日志、缓存
+data/*
+!data/README.md
+incoming_raw/
+*.sqlite
+*.sqlite3
+*.jsonl
+*.pdf
+*.docx
+*.doc
+
+# 开发/实验产物
+_tmp/
+_archive/
+experiments/
+汇报材料/
+llm-universe/
+*.pptx
+*.zip
+
+# 系统文件
+.DS_Store
+Thumbs.db

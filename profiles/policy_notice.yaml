@@ -1,0 +1,21 @@
+id: policy_notice
+name: 政策公告
+version: 1
+detect:
+  rules:
+    - 正文包含报考条件与报名时间等招考词组
+    - 文件名含公告、简章或大纲
+    - 正文具有编号条款结构
+  need: 2
+chunk:
+  strategy: heading_tree
+  params: {max_chars: 700, overlap: 1}
+  post: merge_small
+metadata:
+  required: [region, year, doc_type]
+  optional: [authority, source_url, source_file]
+retrieval: {k: 12, filters: [region, year], compare: true, rerank_pool: 30}
+prompt: prompts/policy_qa.md
+judge:
+  engine: experiments/judge_v2_units.py
+  note: 冻结金标按批，只跑一次；本profile不执行判据或接线

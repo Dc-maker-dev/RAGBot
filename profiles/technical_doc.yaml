@@ -1,0 +1,20 @@
+id: technical_doc
+name: 技术文档
+version: 1
+detect:
+  rules:
+    - 正文有接口、参数、返回值或函数说明
+    - 正文有编号章节和代码示例
+  need: 2
+chunk:
+  strategy: heading_tree
+  params: {max_chars: 700, overlap: 1}
+  post: merge_small
+metadata:
+  required: [source, module, version]
+  optional: [chapter, title, source_url]
+retrieval: {k: 12, filters: [source, module, version], compare: false, rerank_pool: 30}
+prompt: prompts/technical_doc_qa.md
+judge:
+  engine: pending_technical_doc_judge
+  note: Python3.15的tutorial/classes、reference/compound_stmts、library/csv实测21/42/14块。本版是通用heading_tree，不承诺代码块原子性；code_aware未实现，不冒充。检索与判据未接线。

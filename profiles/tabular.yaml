@@ -1,0 +1,19 @@
+id: tabular
+name: 表格数据
+version: 1
+detect:
+  rules:
+    - 具有有效CSV或TSV表头
+    - 数据行列数与表头一致
+  need: 2
+chunk:
+  strategy: row
+  params: {table_name: IHME_GBD_SDI_2021}
+metadata:
+  required: [table, metric]
+  optional: [source, year, region]
+retrieval: {k: 12, filters: [table, metric], compare: false, rerank_pool: 30}
+prompt: prompts/tabular_qa.md
+judge:
+  engine: pending_tabular_judge
+  note: IHME_subset.txt实际为CSV，2208数据行对应2208块，带表头。table_name为本次样本名称，换表需覆盖；聚合走独立table_agent，不以向量检索替代计算。元数据装配及真实接线未实现。

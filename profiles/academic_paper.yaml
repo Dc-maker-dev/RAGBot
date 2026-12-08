@@ -1,0 +1,20 @@
+id: academic_paper
+name: 学术论文
+version: 1
+detect:
+  rules:
+    - 正文有摘要、方法、结果、讨论、参考文献等论文结构
+    - 正文有 DOI、置信区间或系统综述/队列研究表述
+  need: 2
+chunk:
+  strategy: heading_tree
+  params: {max_chars: 900, overlap: 1}
+  post: merge_small
+metadata:
+  required: [source, chapter]
+  optional: [title, year, source_url]
+retrieval: {k: 14, filters: [source, chapter], compare: false, rerank_pool: 36}
+prompt: prompts/academic_paper_qa.md
+judge:
+  engine: pending_academic_paper_judge
+  note: 2026-12-08 用 Lancet GBD 2021（42页，目录13节）验证：按 PDF 目录注入章节标题，正文切出约180块；表格/图形列关系仍需人工核对。

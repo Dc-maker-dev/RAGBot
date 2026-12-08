@@ -1,0 +1,14 @@
+# RAGBot 运行依赖（不含教程/评测/PPT 等可选工具）
+# 推荐 Python 3.11；版本与仓库开发环境一致。
+langchain-core==0.3.0
+langchain-chroma==0.1.4
+chromadb==0.5.23
+zhipuai==2.1.5.20250106
+pypdf>=5.0
+PyMuPDF==1.25.3
+jieba==0.42.1
+rank-bm25==0.2.2
+python-dotenv==1.0.1
+numpy==1.26.4
+PyYAML>=6.0
+requests>=2.31
