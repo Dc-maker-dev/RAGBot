@@ -363,6 +363,7 @@ def _translate(payload, user=None):
     if len(text) > 5000:
         text = text[:5000]
     target = "简体中文" if str(payload.get("target") or "zh") != "en" else "English"
+    _user_api_key(user)
     from ragbot import accounts
     from ragbot.credentials import use_api_key
     from ragbot.llm import chat_once, chat_stream, token_sink, use_model
