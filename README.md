@@ -68,6 +68,13 @@ notepad .env
 
 > 也可以在启动后登录，到「设置 → API 接入」里填自己的 Key。两种方式二选一。
 
+### Key 谁来付（重要）
+
+- **管理员 / owner**：默认使用 `.env` 里的服务器 Key；
+- **普通账号**：必须到「设置 → API 接入」填自己的智谱 Key，否则提问/上传/翻译会提示缺少 Key；
+- 邀请码只创建账号，**不会共享 owner 的 Key**；
+- 如果确实想让所有账号共用服务器 Key，设环境变量 `RAGBOT_ALLOW_SERVER_KEY_FOR_ALL=1`（不推荐，会烧 owner 的额度）。
+
 ### 5. 建管理员账号
 
 ```powershell

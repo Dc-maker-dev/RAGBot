@@ -173,14 +173,25 @@ def _is_refusal(text):
 
 
 def _user_api_key(user) -> str:
-    """当前登录用户自己填的智谱 Key；没填就返回空串，让底层走服务器 .env。"""
+    """返回当前用户自己的 Key。
+
+    默认策略：服务器 .env 的 Key 只给管理员（owner）用；普通账号必须填自己的 Key，
+    免得测试号把 owner 的额度烧掉。需要临时放开时设 RAGBOT_ALLOW_SERVER_KEY_FOR_ALL=1。
+    """
     if user is None:
         return ""
     try:
         from ragbot import accounts
-        return accounts.get_llm_settings(user.id).get("api_key", "") or ""
+        key = accounts.get_llm_settings(user.id).get("api_key", "") or ""
     except Exception:                                        # noqa: BLE001
+        key = ""
+    if key:
+        return key
+    if getattr(user, "is_admin", False):
         return ""
+    if os.environ.get("RAGBOT_ALLOW_SERVER_KEY_FOR_ALL") == "1":
+        return ""
+    raise PermissionError("请先在「设置 → API 接入」填写你自己的智谱 API Key")
 
 
 def _ask(payload, user=None):
@@ -315,6 +326,7 @@ def _explain(payload, user=None):
         raise ValueError("问题不能为空")
     if len(question) > 2000:
         raise ValueError("问题请控制在 2000 字以内")
+    _user_api_key(user)
     from ragbot.llm import chat_once, chat_stream, token_sink
 
     messages = [
@@ -415,6 +427,7 @@ def _mindmap(kb_id: str, refresh: bool = False, model: str = "", user=None):
                 return {"ok": True, "kb_id": kb_id, "cached": True, **saved}
         except Exception:                                    # noqa: BLE001
             pass
+    _user_api_key(user)
     docs = get_all_docs_for(kb_id)
     if not docs:
         raise ValueError("这个知识库还没有可用的文本片段")
@@ -431,6 +444,7 @@ def _mindmap(kb_id: str, refresh: bool = False, model: str = "", user=None):
     from ragbot import accounts
     from ragbot.credentials import use_api_key
     from ragbot.llm import chat_once, use_model
+    _user_api_key(user)
     stored = accounts.get_llm_settings(user.id) if user else {"api_key": "", "chat_model": ""}
     chosen = model or stored.get("chat_model") or "glm-4-flash"
     with use_api_key(stored.get("api_key", "")), use_model(chosen):
@@ -572,8 +586,10 @@ def _search(payload, user=None):
     if kb_id:
         _require_kb(kb_id, user)
     k = max(1, min(30, int(payload.get("k") or 8)))
-    hits = (retrievers.search_hybrid_for(kb_id, query, k=k) if kb_id
-            else retrievers.search_hybrid(query, k=k))
+    from ragbot.credentials import use_api_key
+    with use_api_key(_user_api_key(user)):
+        hits = (retrievers.search_hybrid_for(kb_id, query, k=k) if kb_id
+                else retrievers.search_hybrid(query, k=k))
     out = []
     for doc in hits:
         out.append({
@@ -1795,6 +1811,8 @@ class Handler(SimpleHTTPRequestHandler):
                 from ragbot.llm import chat_once, use_model
                 stored = accounts.get_llm_settings(user.id)
                 key = str(payload.get("api_key") or "").strip() or stored["api_key"]
+                if not key and not user.is_admin:
+                    raise PermissionError("请先填写你自己的智谱 API Key，再测试连接")
                 model = str(payload.get("chat_model") or stored["chat_model"] or "glm-4-flash").strip()
                 with use_api_key(key), use_model(model):
                     reply = chat_once([{"role": "user", "content": "只回复两个字：可用"}], retries=1)
