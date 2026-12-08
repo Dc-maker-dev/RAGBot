@@ -6,7 +6,7 @@
       "dir": "data/builtin/policy_cn_exam",
       "profile": "policy_notice",
       "display_name": "行测公共知识库",
-      "description": "内置行测/政策资料库；所有登录账号可检索和提问，公共库只读。",
+      "description": "行测/政策资料库，所有登录账号均可检索和提问；内置公共库，只读。",
       "shared": true
     }
   ]
