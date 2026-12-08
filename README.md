@@ -178,7 +178,7 @@ Windows 第一次可能会弹防火墙提示，选择允许「专用网络」。
 换一个端口：`python design_crane\serve.py --port 8864`。
 
 **`git lfs pull` 失败 / 内置库下载不动**
-GitHub 免费 LFS 流量每月 1GB，几个人同时克隆可能用完。可以先跳过内置库：删除 `datauiltin` 和 `data\kb_registry.json`，服务照常启动，自己上传资料即可；需要行测库再向分享者要离线压缩包。
+GitHub 免费 LFS 流量每月 1GB，几个人同时克隆可能用完。可以先跳过内置库：删除 `datauiltin` 和 `data\kb_registry.json`，服务照常启动，自己上传资料即可；需要行测库时，把分享者发来的 `policy_cn_exam` 文件夹解压到 `datauiltin\`，再执行 `git checkout -- data/kb_registry.json`，重启即可。
 
 **别人打不开局域网地址**
 确认在同一 Wi-Fi/Tailscale 网络、防火墙允许 Python、地址是 `http://` 不是 `https://`。

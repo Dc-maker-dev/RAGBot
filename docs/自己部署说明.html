@@ -96,6 +96,7 @@ pip install -r requirements-web.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 Remove-Item data\kb_registry.json
 </code></pre>
 <p>然后再启动。服务照常运行，只是没有内置的行测公共库；自己上传资料即可。</p>
+<p>以后想要行测库：把分享者发来的 <code>policy_cn_exam</code> 文件夹解压到 <code>datauiltin\</code>，再执行 <code>git checkout -- data/kb_registry.json</code>，重启服务。</p>
 <p><strong>想让同一 Wi-Fi 下的人访问</strong></p>
 <pre><code class="language-powershell">python design_crane\serve.py --host 0.0.0.0 --port 8863
 </code></pre>
