@@ -20,7 +20,7 @@
 推荐 **Python 3.11**、Windows / macOS / Linux。
 
 ```bash
-git clone <your-repo-url> RAGBot
+git clone https://github.com/Dc-maker-dev/RAGBot.git
 cd RAGBot
 python -m venv .venv
 # Windows: .venv\Scripts\activate
