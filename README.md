@@ -2,7 +2,7 @@
 
 一个跑在自己电脑上的中文资料问答工作区。把政策文件、教材、论文放进来，用对话提问；答案带出处，可以回到原文核对，也可以生成概念思维导图和知识网络。
 
-> 定位：**个人自托管、自带 API Key**。不是公网 SaaS，不预置语料，也不包含任何 API Key。
+> 定位：**个人自托管、自带 API Key**。不是公网 SaaS；仓库内置一份行测公共知识库（Git LFS），不包含任何 API Key。
 
 ---
 
@@ -115,9 +115,11 @@ python design_crane/serve.py --port 8863
 
 当前版本按个人使用设计；多账号只用于测试隔离和额度。
 
-### 把行测公共库搬到另一台机器
+### 内置行测公共库
 
-行测主库约 305MB，不适合放 GitHub。用离线压缩包：
+仓库已经通过 Git LFS 自带行测公共库，启动后直接能在「资料」里看到，不需要额外导入。
+
+如果你删除了 `data/builtin`，或者想把库搬到另一台机器：
 
 ```bash
 # 有库的机器
@@ -127,7 +129,7 @@ python scripts/share_kb.py export --kb policy_cn_exam --out policy_cn_exam.zip
 python scripts/share_kb.py import --zip policy_cn_exam.zip
 ```
 
-导入后重启服务，所有登录账号都能使用这个公共库。
+导入后重启服务，所有登录账号都能使用这个公共库（只读）。
 
 ---
 
