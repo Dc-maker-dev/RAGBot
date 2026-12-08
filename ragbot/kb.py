@@ -50,6 +50,8 @@ class KBMeta:
     built_at: str = ""
     description: str = ""
     display_name: str = ""       # 中文显示名；界面用这个，避免把 kb_id 甩给用户
+    owner: str = ""              # 创建者 user_id；空 = 历史库/未归属
+    shared: bool = False         # True = 所有登录成员可读；只有管理员可改
 
     def problems_for_query(self, query_embed_model: str = "", query_dim: int = 0) -> list[str]:
         """拿这个库去服务「当前查询侧」之前，先问一句：配套吗？返回问题清单，空 = 可用。"""
@@ -206,6 +208,8 @@ def discover_kbs(manifest_path: Path | None = None) -> list[KBMeta]:
             meta.description = entry["description"]
         if entry.get("display_name"):
             meta.display_name = entry["display_name"]
+        meta.owner = str(entry.get("owner") or "")
+        meta.shared = bool(entry.get("shared"))
         metas.append(meta)
     return sorted(metas, key=lambda m: m.kb_id)
 

@@ -62,18 +62,50 @@ def _load_env():
     _ENV_READY = True
 
 
-def _kbs():
+def _kb_allowed(meta, user, write: bool = False) -> bool:
+    """管理员全可见；公共库所有人可读；私有库只有 owner 可读写。"""
+    if user is None:
+        return False
+    if getattr(user, "is_admin", False):
+        return True
+    if write:
+        return bool(meta.owner) and meta.owner == user.id
+    return bool(meta.shared) or (bool(meta.owner) and meta.owner == user.id)
+
+
+def _kb_for(kb_id: str, user, write: bool = False):
+    from ragbot.kb import find_kb
+
+    meta = find_kb(kb_id)
+    if meta is None or not _kb_allowed(meta, user, write=write):
+        return None
+    return meta
+
+
+def _require_kb(kb_id: str, user, write: bool = False):
+    meta = _kb_for(kb_id, user, write=write)
+    if meta is None:
+        raise PermissionError("无权访问这个知识库")
+    return meta
+
+
+def _kbs(user=None):
     _load_env()
     from ragbot.kb import discover_kbs
 
     out = []
     for meta in discover_kbs():
+        if user is not None and not _kb_allowed(meta, user):
+            continue
         out.append({
             "kb_id": meta.kb_id,
             "name": meta.display_name or meta.kb_id,
             "profile": meta.profile or "",
             "chunks": meta.chunk_count or 0,
             "description": meta.description or "",
+            "owner": meta.owner or "",
+            "shared": bool(meta.shared),
+            "mine": bool(user is not None and meta.owner == user.id),
         })
     return sorted(out, key=lambda row: row["kb_id"])
 
@@ -537,6 +569,8 @@ def _search(payload, user=None):
     if not query:
         raise ValueError("检索词不能为空")
     kb_id = payload.get("kb_id") or None
+    if kb_id:
+        _require_kb(kb_id, user)
     k = max(1, min(30, int(payload.get("k") or 8)))
     hits = (retrievers.search_hybrid_for(kb_id, query, k=k) if kb_id
             else retrievers.search_hybrid(query, k=k))
@@ -560,7 +594,7 @@ def _safe_id(name: str) -> str:
     return (slug or "kb")[:40]
 
 
-def _run_new_kb(path: Path, kb_id: str, display: str, profile: str = "", api_key: str = ""):
+def _run_new_kb(path: Path, kb_id: str, display: str, profile: str = "", api_key: str = "", owner: str = "", shared: bool = False):
     from ragbot.embeddings import ZhipuEmbeddings
     from ragbot.ingest import build_from_plan, plan_ingest
 
@@ -596,6 +630,8 @@ def _run_new_kb(path: Path, kb_id: str, display: str, profile: str = "", api_key
         "profile": getattr(plan, "profile_id", "") or "",
         "description": f"上传文档：{path.name} · {meta.get('chunk_count', 0)} 块",
         "display_name": display,
+        "owner": owner,
+        "shared": bool(shared),
     })
     return {"kb_id": kb_id, "chunk_count": meta.get("chunk_count", 0)}
 
@@ -634,10 +670,14 @@ def _upload(payload, user=None):
     mode = payload.get("mode") or "new"
     from ragbot import jobs
 
+    ok, used, limit = _accounts().consume(user.id, "uploads")
+    if not ok:
+        raise PermissionError(f"今日上传额度已用完（{used}/{limit}）")
     if mode == "append":
         kb_id = str(payload.get("kb_id") or "")
         if not kb_id:
             raise ValueError("追加模式需要指定知识库")
+        _require_kb(kb_id, user, write=True)
         job_id = jobs.start(f"append:{kb_id}", _run_append, kb_id, target, _user_api_key(user))
     else:
         display = str(payload.get("kb_name") or Path(name).stem)[:40]
@@ -649,11 +689,12 @@ def _upload(payload, user=None):
             kb_id = f"{base_id}_{index}"
             index += 1
         profile = str(payload.get("profile") or "auto")
-        job_id = jobs.start(f"build:{kb_id}", _run_new_kb, target, kb_id, display, profile, _user_api_key(user))
+        shared = bool(payload.get("shared")) and bool(getattr(user, "is_admin", False))
+        job_id = jobs.start(f"build:{kb_id}", _run_new_kb, target, kb_id, display, profile, _user_api_key(user), user.id, shared)
     return {"ok": True, "job_id": job_id, "mode": mode, "name": name}
 
 
-def _sources(kb_id: str):
+def _sources(kb_id: str, user=None):
     _load_env()
     from ragbot.incremental import list_sources
     from ragbot.kb import find_kb
@@ -1391,6 +1432,8 @@ class Handler(SimpleHTTPRequestHandler):
             if path_only == "/api/auth/me":
                 payload = _user_payload(user)
                 return self._send_json({"ok": True, "user": payload, "quota": payload["quota"]})
+            if path_only == "/api/kbs":
+                return self._send_json({"ok": True, "kbs": _kbs(user)})
             if path_only == "/api/settings/llm":
                 _load_env()
                 from ragbot import accounts
@@ -1409,14 +1452,19 @@ class Handler(SimpleHTTPRequestHandler):
                 if path_only == "/api/workspace":
                     result = presentation.workspace_get(user.id)
                 elif path_only == "/api/library/overview":
-                    result = presentation.library_overview((params.get("ids") or [""])[0].split(","))
+                    ids = [x for x in (params.get("ids") or [""])[0].split(",") if x]
+                    ids = [x for x in ids if _kb_for(x, user) is not None]
+                    result = presentation.library_overview(ids)
                 elif path_only.startswith("/api/library/kb/"):
+                    _require_kb(unquote(path_only[len("/api/library/kb/"):]), user)
                     result = presentation.library_detail(unquote(path_only[len("/api/library/kb/"):]),
                         source=(params.get("source") or [""])[0], query=(params.get("q") or [""])[0],
                         offset=(params.get("offset") or [0])[0], citation_id=(params.get("citation_id") or [""])[0])
                 else:
                     return self._send_json({"ok": False, "error": "未知资料接口"}, 404)
                 return self._send_json(result)
+            except PermissionError as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 403)
             except (ValueError, OSError) as exc:
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
         if path_only == "/api/mindmap":
@@ -1426,12 +1474,15 @@ class Handler(SimpleHTTPRequestHandler):
             if not kb_id:
                 return self._send_json({"ok": False, "error": "缺少 kb 参数"}, 400)
             try:
+                _require_kb(kb_id, user)
                 return self._send_json(_mindmap(
                     kb_id,
                     refresh=(params.get("refresh") or [""])[0] == "1",
                     model=(params.get("model") or [""])[0].strip(),
                     user=user,
                 ))
+            except PermissionError as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 403)
             except Exception as exc:                            # noqa: BLE001
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
         if path_only == "/api/graph":
@@ -1449,6 +1500,7 @@ class Handler(SimpleHTTPRequestHandler):
             if force:
                 build_graph.cache_clear()
             try:
+                _require_kb(kb_id, user)
                 from ragbot.credentials import use_api_key
                 with use_api_key(_user_api_key(user)):
                     data = build_graph(kb_id, max(20, min(100, limit)), force)
@@ -1457,6 +1509,8 @@ class Handler(SimpleHTTPRequestHandler):
                 data["kb_name"] = (meta.display_name or meta.kb_id) if meta else kb_id
                 data["profile"] = meta.profile if meta else ""
                 return self._send_json({"ok": True, **data})
+            except PermissionError as exc:
+                return self._send_json({"ok": False, "error": str(exc)}, 403)
             except Exception as exc:                            # noqa: BLE001
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
         if path_only in ("/api/outline", "/api/outline/excerpt"):
@@ -1467,6 +1521,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not kb_id:
                 return self._send_json({"ok": False, "error": "缺少 kb 参数"}, 400)
             try:
+                _require_kb(kb_id, user)
                 if path_only.endswith("/excerpt"):
                     data = outline_mod.excerpt(
                         kb_id,
@@ -1496,6 +1551,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/kb/") and self.path.endswith("/sources"):
             kb_id = self.path[len("/api/kb/"):-len("/sources")]
             try:
+                _require_kb(kb_id, user)
                 return self._send_json(_sources(kb_id))
             except Exception as exc:                             # noqa: BLE001
                 return self._send_json({"ok": False, "error": str(exc)}, 400)
@@ -1767,16 +1823,19 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/library/locate":
                 from design_crane.presentation import library_detail
                 payload=self._body()
+                _require_kb(str(payload.get('kb_id') or ''), user)
                 return self._send_json(library_detail(str(payload.get('kb_id') or ''),
                     source=str(payload.get('source') or ''), citation_id=str(payload.get('citation_id') or ''),
                     quote=str(payload.get('quote') or '')[:12000]))
             if path in ("/api/ask/events", "/api/task/events"):
                 return self._stage_stream(_task if path == "/api/task/events" else _ask, self._body(), user)
             if path in ("/api/kbs/rename", "/api/kbs/delete"):
-                if not user.is_admin:
-                    return self._send_json({"ok": False, "error": "只有管理员能改名或移除知识库"}, 403)
                 from design_crane import library_admin
                 payload = self._body()
+                kb_id = str(payload.get("kb_id") or "")
+                meta = _kb_for(kb_id, user, write=True)
+                if meta is None or (meta.shared and not user.is_admin):
+                    return self._send_json({"ok": False, "error": "无权修改这个知识库"}, 403)
                 try:
                     if path.endswith("rename"):
                         result = library_admin.rename(str(payload.get("kb_id") or ""),
@@ -1788,9 +1847,11 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._send_json({"ok": False, "error": str(exc)}, 400)
                 return self._send_json(result)
             if path == "/api/library/remove-source":
-                if not user.is_admin:
-                    return self._send_json({"ok": False, "error": "只有管理员能删除知识库文档"}, 403)
                 payload = self._body()
+                kb_id = str(payload.get("kb_id") or "")
+                meta = _kb_for(kb_id, user, write=True)
+                if meta is None or (meta.shared and not user.is_admin):
+                    return self._send_json({"ok": False, "error": "无权删除这个知识库的文档"}, 403)
                 from design_crane.presentation import remove_document
                 with _LOCK:
                     result = remove_document(str(payload.get("kb_id") or ""), str(payload.get("source") or ""), str(payload.get("confirm") or ""))
@@ -1799,19 +1860,21 @@ class Handler(SimpleHTTPRequestHandler):
             if handler is None:
                 return self._send_json({"ok": False, "error": "未知接口"}, 404)
 
-            # 上传是最危险的入口（写盘、建库、调 embedding），只给管理员
-            if path == "/api/upload" and not user.is_admin:
-                return self._send_json({"ok": False, "error": "只有管理员能上传文件"}, 403)
-
             payload = self._body()
             # 问答、解释、任务都走并发槽 + 额度/限流：都是一次真实的模型调用
             if path in ("/api/ask", "/api/explain", "/api/task"):
+                ids = payload.get("kb_ids") if isinstance(payload.get("kb_ids"), list) else [payload.get("kb_id")]
+                for kb_id in ids or []:
+                    if kb_id:
+                        _require_kb(str(kb_id), user)
                 return self._answer_within_slots(handler, payload, user)
             with _LOCK:
                 result = handler(payload, user)
             return self._send_json(result)
         except TooManyAttempts as exc:
             return self._send_json({"ok": False, "error": str(exc)}, 429)
+        except PermissionError as exc:
+            return self._send_json({"ok": False, "error": str(exc)}, 403)
         except Exception as exc:                                 # noqa: BLE001
             if type(exc).__name__ == "AuthError":
                 return self._send_json({"ok": False, "error": str(exc)}, 400)

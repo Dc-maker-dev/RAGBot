@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""把一个已建好的知识库打包/导入，方便团队私下分发（不经过 Git）。
+"""把一个已建好的知识库打包/导入，方便个人迁移或小范围测试分发（不经过 Git）。
 
     python scripts/share_kb.py export --kb policy_cn_exam --out policy_cn_exam.zip
     python scripts/share_kb.py import --zip policy_cn_exam.zip
 
-导入后，同一服务实例上的所有登录成员都能看到并使用这个库。
+导入后，这个账号可以看到并使用它；如果注册表里标记 shared，则所有登录账号可读。
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def import_kb(zip_path: Path, kb_id: str = "", name: str = "") -> None:
         entry["display_name"] = name
     registry.add(entry)
     print(f"已导入 {new_id} -> {target}")
-    print("重启服务（或刷新资料页）后，所有登录成员都能看到这个知识库。")
+    print("重启服务（或刷新资料页）后即可看到这个知识库。")
 
 
 def main() -> None:

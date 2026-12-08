@@ -1,150 +1,210 @@
 # RAGBot · 让知识自有来处
 
-一个跑在自己电脑上的中文资料问答工作区。把政策文件、教材、论文放进来，用对话提问；答案带出处，可以回到原文核对。
+一个跑在自己电脑上的中文资料问答工作区。把政策文件、教材、论文放进来，用对话提问；答案带出处，可以回到原文核对，也可以生成概念思维导图和知识网络。
 
-> 当前定位是**自带 API Key、单团队自托管**。不是公网 SaaS，也不包含任何预置语料或 API Key。
+> 定位：**个人自托管、自带 API Key**。不是公网 SaaS，不预置语料，也不包含任何 API Key。
 
-## 能做什么
+---
 
-- **资料问答**：多知识库检索（向量 + BM25 + RRF + 重排），回答逐句带引用，点引用可定位原文。
-- **资料大纲 → 概念思维导图**：按知识库生成概念层级图，点节点看摘要和相关片段；结果缓存，第二次打开秒开。
-- **知识网络**：从真实片段里抽术语，按同片共现连成可拖拽、可缩放的网络图。
-- **对比与表格**：地区/年度/实体对比题会出结构化表格，并保留出处。
-- **学术论文解析**：有目录的 PDF 用 PyMuPDF 读取，按目录切章节；参考文献和致谢不入库。
-- **翻译**：在原文阅读里选中一段英文，点浮出的「译」按钮，弹出中文译文。
-- **多用户**：邮箱 + 密码登录，邀请码注册，按用户每日额度；每个用户可以在设置里填自己的智谱 API Key。
-- **流式回答**：边生成边渲染 Markdown 与公式（KaTeX 已内置，不依赖 CDN）。
+## 一、它能做什么
 
-## 快速开始
+- **资料问答**：向量 + BM25 + RRF + 重排；回答带引用，点引用能定位原文。
+- **概念思维导图**：按知识库生成概念层级图，点节点看摘要和相关片段；生成一次后缓存。
+- **知识网络**：从真实片段抽术语，按同片共现连成可拖拽、可缩放的网络。
+- **对比表格**：地区/年度/实体对比会出结构化表格，并保留出处。
+- **学术论文**：有目录的 PDF 按目录切章节，参考文献/致谢不入库。
+- **翻译**：在原文里选中英文段落，点浮出的「译」，弹出中文译文。
+- **多账号**：邮箱密码登录、邀请码注册、每日额度；每个账号可以填自己的 API Key。
+- **流式回答**：边生成边渲染 Markdown 和公式（KaTeX 已内置，离线可用）。
 
-推荐 **Python 3.11**、Windows / macOS / Linux。
+---
 
-```bash
+## 二、Windows 傻瓜式安装
+
+### 1. 装 Python 3.11
+
+到 <https://www.python.org/downloads/> 下载 **Python 3.11**，安装时勾选 **Add Python to PATH**。
+
+打开 PowerShell，确认版本：
+
+```powershell
+python --version
+```
+
+应显示 `Python 3.11.x`。如果显示 3.13 也可以先试；遇到依赖问题再装 3.11。
+
+### 2. 下载代码
+
+```powershell
+cd D:\
 git clone https://github.com/Dc-maker-dev/RAGBot.git
 cd RAGBot
+```
+
+没有 Git 就去 GitHub 页面点 **Code → Download ZIP**，解压到 `D:\RAGBot`。
+
+### 3. 建虚拟环境并装依赖
+
+```powershell
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate
 pip install -r requirements-web.txt
 ```
 
-### 1. 配置 Key
+国内网络慢可以加镜像：
 
-两种方式，任选：
-
-- 服务器级：复制 `.env.example` 为 `.env`，填写 `ZHIPUAI_API_KEY=...`（建库、检索、重排都需要它）；
-- 用户级：登录后到「设置 → API 接入」填自己的 Key。留空则使用服务器配置。
-
-### 2. 建管理员
-
-```bash
-python scripts/auth_admin.py init --email you@example.com --password "your-password"
+```powershell
+pip install -r requirements-web.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-后续可以发邀请码：
+### 4. 填 API Key
 
-```bash
-python scripts/auth_admin.py invite --note "给组员"
+```powershell
+copy .env.example .env
+notepad .env
 ```
 
-### 3. 启动
+把 `ZHIPUAI_API_KEY=` 后面填上你的智谱 Key，保存。
+
+> 也可以在启动后登录，到「设置 → API 接入」里填自己的 Key。两种方式二选一。
+
+### 5. 建管理员账号
+
+```powershell
+python scripts/auth_admin.py init --email 你的邮箱 --password 你的密码
+```
+
+密码至少 8 位。这个账号是管理员，可以上传、删除和管理所有资料。
+
+### 6. 启动
+
+```powershell
+python design_crane\serve.py --port 8863
+```
+
+或运行根目录的 `start.ps1`。看到 `RAGBot 前端: http://127.0.0.1:8863/` 后，浏览器打开：
+
+**<http://127.0.0.1:8863>**
+
+### 7. 第一次使用
+
+1. 用刚才的管理员邮箱和密码登录；
+2. 左侧点「资料」→「添加资料」；
+3. 选一个 PDF/TXT/MD/DOCX，资料类型选「自动识别」；
+4. 上传并解析，等状态完成；
+5. 回到「对话」，点输入框左侧 `＋` 选择刚建的知识库；
+6. 输入问题，回车。
+
+---
+
+## 三、macOS / Linux
 
 ```bash
+cd ~
+git clone https://github.com/Dc-maker-dev/RAGBot.git
+cd RAGBot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-web.txt
+cp .env.example .env
+# 编辑 .env，填 ZHIPUAI_API_KEY
+python scripts/auth_admin.py init --email 你的邮箱 --password 你的密码
 python design_crane/serve.py --port 8863
-# 或 Windows: .\start.ps1
-# 或 macOS/Linux: ./start.sh
 ```
 
-打开 <http://127.0.0.1:8863>，用管理员账号登录，到「资料」上传文档，解析完成后即可在对话里选择这个知识库提问。
+打开 <http://127.0.0.1:8863>。
 
-## 团队共用（推荐用法）
+---
 
-一个成员在自己的电脑上跑服务，其他成员通过局域网访问：
+## 四、知识库隔离规则
+
+- 每个账号上传的知识库，**默认只有自己可见**；
+- 内置的 **行测公共知识库** 标记为公共库，所有登录账号都可以检索和提问；
+- 管理员可以在「资料」里看到并管理所有知识库；
+- 普通账号不能读取、提问、查看原文或删除别人的私有库；
+- 上传、改名、删除自己的库由本人完成；公共库只有管理员能改。
+
+当前版本适合个人使用和小范围测试，不做团队协作空间。
+
+### 把行测公共库搬到另一台机器
+
+行测主库约 305MB，不适合放 GitHub。用离线压缩包：
 
 ```bash
-python design_crane/serve.py --host 0.0.0.0 --port 8863
-```
-
-- **所有已登录成员共享同一批知识库**：管理员上传一次，组员直接选用；当前是单团队模式，不做按用户隔离。
-- 行测/政策主库可以放在 `data/kbs/` 下并在 `data/kb_registry.json` 注册，所有人共用；
-- 只在可信局域网内使用；不要把端口直接暴露到公网；
-- 每个人也可以在自己的机器上跑一份，用自己的 Key，互不影响。
-
-### 把已有知识库搬过来
-
-知识库是一个目录，至少包含 `chroma.sqlite3` 和 `kb_meta.json`：
-
-```text
-data/
-├─ kb_registry.json
-└─ kbs/
-   └─ policy_cn_exam/
-      ├─ chroma.sqlite3
-      ├─ kb_meta.json
-      └─ _source/
-```
-
-复制目录后，在 `data/kb_registry.json` 里加一条登记（`kb_id`、`dir`、`profile`、`display_name`、`description`），重启服务即可在「资料」里看到。
-
-> `data/` 不会进 Git。语料、向量库和账号数据请通过你自己的私有渠道分发。
-
-### 分发公共知识库（例如行测主库）
-
-知识库目录太大，不适合放 GitHub。用一个离线压缩包私下分发：
-
-```bash
-# 在有库的机器上
+# 有库的机器
 python scripts/share_kb.py export --kb policy_cn_exam --out policy_cn_exam.zip
 
-# 在组员的机器上
+# 目标机器
 python scripts/share_kb.py import --zip policy_cn_exam.zip
 ```
 
-导入后，这个实例上的所有登录成员都能在「资料」里看到并使用它；同一台服务器不需要每人复制一份。
+导入后重启服务，所有登录账号都能使用这个公共库。
 
+---
 
-## 目录结构
+## 五、多账号测试（可选）
 
-```text
-design_crane/       # 前端 + stdlib HTTP 后端（serve.py）
-ragbot/             # 检索、切片、生成、校验、缓存、账号、知识网络
-profiles/           # 不同文档类型（政策/文学/论文/教材…）的切片与提示词配置
-prompts/            # 各 profile 的问答提示词
-scripts/            # 建管理员、建库等命令行工具
-tests/              # 可在无私有语料时运行的冒烟测试
-data/               # 运行时数据（不进 Git）
+如果你需要让别人登录测试隔离和额度：
+
+```powershell
+python scripts/auth_admin.py invite --note "测试账号"
 ```
 
-## 设计取舍
+把生成的邀请码发给对方。对方打开你的地址 → 注册 → 登录即可。
 
-- **可溯源优先**：回答必须带引用；资料没有就说「资料未提及」，不拿常识硬补。资料未覆盖时会给一般性解释，并在底部用小字声明来源边界。
-- **检索不调模型**：BM25 / 向量 / RRF 都是本地或向量库侧完成；只有生成、重排、翻译、思维导图会调用模型。
-- **缓存分层**：答案缓存按语料版本失效；思维导图和知识网络落盘缓存，重复打开不重新生成。
-- **公式与引用**：引用是正文旁的小圆点，行内公式/独立公式用 KaTeX 渲染；公式用 LaTeX 写。
+同一台机器开给局域网访问：
 
-## 测试
+```powershell
+python design_crane\serve.py --host 0.0.0.0 --port 8863
+```
+
+对方访问 `http://你的局域网IP:8863`。只在可信网络内使用，不要直接映射到公网。
+Windows 第一次可能会弹防火墙提示，选择允许「专用网络」。
+
+---
+
+## 六、常见问题
+
+**pip 安装报编码错误**
+用 Python 3.11，并确认 `requirements-web.txt` 是仓库原文件（不要用记事本另存成 GBK）。
+
+**启动提示没有 API Key**
+检查 `.env` 是否在仓库根目录、变量名是否 `ZHIPUAI_API_KEY`；或登录后到设置里填。
+
+**上传后一直“处理中”**
+看启动终端是否有报错；PDF 可能是扫描版（没有文字层），本项目不做 OCR，需要先转文字。
+
+**思维导图第一次很慢**
+第一次要调用一次模型，约 20–30 秒；生成后会缓存，第二次打开直接显示。
+
+**端口被占用**
+换一个端口：`python design_crane\serve.py --port 8864`。
+
+**别人打不开局域网地址**
+确认在同一 Wi-Fi/Tailscale 网络、防火墙允许 Python、地址是 `http://` 不是 `https://`。
+
+---
+
+## 七、测试
 
 ```bash
 pytest tests -q
 ```
 
-仓库只保留不依赖私有语料的冒烟测试。开发环境里的完整回归集（约 2000 条）依赖内部语料和冻结集，未随仓库分发。
+仓库只带不依赖私有语料的冒烟测试；开发环境的完整回归集约 2000 条，依赖内部语料，未随仓库分发。
 
-## 已知限制
+---
+
+## 八、已知限制
 
 - 扫描版 PDF 不做 OCR；表格/图形列关系由文本提取决定，关键数字请回原文核对。
-- 首次为某个知识库生成思维导图需要一次模型调用（约 20–30 秒），之后读缓存。
-- 知识网络是词共现统计，不是人工整理的知识本体；文学库会优先保留人名/地名，但个别泛词仍可能出现。
-- 单进程 + 本地 SQLite/Chroma，适合小团队自托管；高并发公网服务需要换成 Postgres/对象存储/任务队列。
-- 当前为单团队模式：所有登录用户看到同一批知识库。若要公开运营，需要先做按用户隔离、Key 加密、计费与合规。
+- 首次生成思维导图需要一次模型调用（约 20–30 秒），之后读缓存。
+- 知识网络是词共现统计，不是人工整理的知识本体。
+- 单进程 + 本地 SQLite/Chroma，适合个人和小范围使用；高并发公网服务需要换 Postgres/对象存储/任务队列。
+- 单账号上传的资料只对自己可见；管理员例外。公开运营仍需 HTTPS、Key 加密、计费与合规评估。
 
-## 安全
+---
 
-- 默认只监听 `127.0.0.1`；用 `--host 0.0.0.0` 时请确认网络可信。
-- `.env`、`data/`、用户 Key 都不要提交。用户 Key 存在本机账号数据库，接口只返回打码值。
-- 上传和删除文档需要管理员；普通成员只能检索和提问。
-- 发现安全问题请先私下联系维护者，不要直接公开 issue。
+## 九、许可
 
-## License
-
-MIT。见 [LICENSE](LICENSE)。
+MIT，版权归 **hycia**。见 [LICENSE](LICENSE)。
