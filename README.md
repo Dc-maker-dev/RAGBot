@@ -4,6 +4,8 @@
 
 > 定位：**个人自托管、自带 API Key**。不是公网 SaaS；仓库内置一份行测公共知识库（Git LFS），不包含任何 API Key。
 
+> 想照着最短步骤做：见 [一页版部署说明](docs/自己部署说明.md)（也有 [HTML 版](docs/自己部署说明.html)）。
+
 ---
 
 ## 一、它能做什么
@@ -174,6 +176,9 @@ Windows 第一次可能会弹防火墙提示，选择允许「专用网络」。
 
 **端口被占用**
 换一个端口：`python design_crane\serve.py --port 8864`。
+
+**`git lfs pull` 失败 / 内置库下载不动**
+GitHub 免费 LFS 流量每月 1GB，几个人同时克隆可能用完。可以先跳过内置库：删除 `datauiltin` 和 `data\kb_registry.json`，服务照常启动，自己上传资料即可；需要行测库再向分享者要离线压缩包。
 
 **别人打不开局域网地址**
 确认在同一 Wi-Fi/Tailscale 网络、防火墙允许 Python、地址是 `http://` 不是 `https://`。

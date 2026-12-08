@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAGBot 自己部署说明</title><style>body{margin:0;background:#f6f2e8;color:#283e47;font:15px/1.85 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}main{max-width:760px;margin:0 auto;padding:38px 22px 60px;background:#fffdf8;min-height:100vh;box-shadow:0 0 40px #283e4714}h1{font-size:28px;margin:0 0 18px}h2{font-size:20px;margin:30px 0 12px;border-top:1px solid #e6dfd0;padding-top:22px}h3{font-size:16px;margin:20px 0 8px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #e0d8c8;padding:8px 10px;text-align:left}th{background:#f4efe4}code{background:#f2eee4;padding:2px 5px;border-radius:4px;font-size:13px}pre{background:#f2eee4;padding:12px;border-radius:8px;overflow:auto}blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid #b4552d;background:#fbf5ee;color:#5c7178}a{color:#397381}li{margin:5px 0}@media print{body{background:#fff}main{box-shadow:none;max-width:none;padding:10mm}}</style></head><body><main><h1>RAGBot 自己部署说明</h1>
+<p>每个人在自己电脑上跑一份，用<strong>自己的智谱 API Key</strong>。资料、账号、对话记录都保存在本机，不上传到别人的服务器。</p>
+<hr />
+<h2>0. 准备</h2>
+<ul>
+<li>Windows 10 / 11（64 位）</li>
+<li>Python 3.11（安装时勾选 <strong>Add Python to PATH</strong>）</li>
+<li>Git 和 Git LFS</li>
+<li>一个智谱开放平台的 API Key</li>
+<li>至少 2GB 空闲磁盘</li>
+</ul>
+<hr />
+<h2>1. 确认 Git LFS</h2>
+<p>打开 PowerShell：</p>
+<pre><code class="language-powershell">git lfs version
+</code></pre>
+<p>能显示版本号就继续。提示找不到命令，就到 <a href="https://git-lfs.com">https://git-lfs.com</a> 下载安装，然后执行：</p>
+<pre><code class="language-powershell">git lfs install
+</code></pre>
+<hr />
+<h2>2. 下载代码</h2>
+<pre><code class="language-powershell">git clone https://github.com/Dc-maker-dev/RAGBot.git
+cd RAGBot
+git lfs pull
+</code></pre>
+<p>仓库约 320MB，其中内置了一份行测公共知识库。</p>
+<blockquote>
+<p>不要用 <strong>Download ZIP</strong> 下载源码，ZIP 里的 LFS 文件可能只是指针，知识库会残缺。
+如果 <code>git lfs pull</code> 因 GitHub 免费流量限制失败，见文末「没有内置库也能用」。</p>
+</blockquote>
+<p>检查内置库是否完整：</p>
+<pre><code class="language-powershell">Get-ChildItem data\builtin\policy_cn_exam\chroma.sqlite3 | Select-Object Length
+</code></pre>
+<p>正常应显示约 140MB；如果只有几百字节，说明 LFS 没拉下来。</p>
+<hr />
+<h2>3. 装依赖</h2>
+<pre><code class="language-powershell">python --version
+</code></pre>
+<p>确认是 <code>Python 3.11.x</code>。然后：</p>
+<pre><code class="language-powershell">python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-web.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+</code></pre>
+<p>如果 <code>python</code> 指向 3.13 或更高，用 <code>py -3.11 -m venv .venv</code> 建环境。</p>
+<hr />
+<h2>4. 启动</h2>
+<p>保持 PowerShell 在 <code>RAGBot</code> 目录：</p>
+<pre><code class="language-powershell">python design_crane\serve.py --port 8863
+</code></pre>
+<p>看到 <code>RAGBot 前端: http://127.0.0.1:8863/</code> 后，浏览器打开：</p>
+<p><strong><a href="http://127.0.0.1:8863">http://127.0.0.1:8863</a></strong></p>
+<p>也可以运行根目录的 <code>start.ps1</code>。</p>
+<hr />
+<h2>5. 注册并填自己的 Key</h2>
+<ol>
+<li>打开页面 → 点「注册」；</li>
+<li>填邮箱和密码（至少 8 位）→ 直接进入工作区；</li>
+<li>点左下角头像 →「设置」→「API 接入」；</li>
+<li>粘贴你自己的智谱 API Key；</li>
+<li>对话模型选 <code>GLM-4-Flash</code>；</li>
+<li>点「测试连接」，成功后点「保存」。</li>
+</ol>
+<p>不需要邀请码。费用走你自己的智谱账号，不会花别人的额度。</p>
+<hr />
+<h2>6. 用自己的资料</h2>
+<ol>
+<li>左侧「资料」→「添加资料」；</li>
+<li>选 PDF / TXT / MD / DOCX；</li>
+<li>新建一个知识库，上传并等待解析完成；</li>
+<li>回到「对话」，点输入框左侧 <code>＋</code> 选择刚建的知识库；</li>
+<li>输入问题，回车。</li>
+</ol>
+<p>你上传的知识库只存在这台电脑上。扫描版 PDF 没有文字层，本项目不做 OCR，需要先转成文字版。</p>
+<hr />
+<h2>7. 以后更新</h2>
+<pre><code class="language-powershell">git pull
+git lfs pull
+pip install -r requirements-web.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+</code></pre>
+<p>然后重启服务。<code>data/</code> 目录不会被覆盖，资料和账号都还在。</p>
+<hr />
+<h2>8. 常见问题</h2>
+<p><strong><code>python</code> 不是 3.11</strong>
+用 <code>py -3.11</code>，或在安装 Python 3.11 时勾选 PATH。</p>
+<p><strong>pip 报编码错误</strong>
+确认 <code>requirements-web.txt</code> 是仓库原文件，不要用记事本另存成 GBK。</p>
+<p><strong>端口被占用</strong>
+换一个端口：<code>python design_crane\serve.py --port 8864</code>。</p>
+<p><strong>思维导图第一次很慢</strong>
+第一次要调一次模型，约 20–30 秒；之后读缓存。</p>
+<p><strong>上传后一直处理中</strong>
+看 PowerShell 里的报错；多半是扫描版 PDF 没有文字层。</p>
+<p><strong>没有内置库也能用</strong>
+如果 <code>git lfs pull</code> 失败，或者你不需要行测库：</p>
+<pre><code class="language-powershell">Remove-Item -Recurse -Force data\builtin
+Remove-Item data\kb_registry.json
+</code></pre>
+<p>然后再启动。服务照常运行，只是没有内置的行测公共库；自己上传资料即可。</p>
+<p><strong>想让同一 Wi-Fi 下的人访问</strong></p>
+<pre><code class="language-powershell">python design_crane\serve.py --host 0.0.0.0 --port 8863
+</code></pre>
+<p>对方打开 <code>http://你的局域网IP:8863</code>。只在可信网络内使用，不要直接映射到公网。</p>
+<hr />
+<h2>9. 数据与隐私</h2>
+<ul>
+<li>资料、账号、对话记录都在本机 <code>data/</code> 目录；</li>
+<li>API Key 保存在本机账号数据库里，不会上传到 GitHub；</li>
+<li><code>.env</code> 和 <code>data/auth/</code> 不要提交到 Git，也不要发给别人；</li>
+<li>每个部署彼此独立，别人看不到你这台机器上的资料。</li>
+</ul></main></body></html>
