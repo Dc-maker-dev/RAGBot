@@ -51,7 +51,7 @@ class KBMeta:
     description: str = ""
     display_name: str = ""       # 中文显示名；界面用这个，避免把 kb_id 甩给用户
     owner: str = ""              # 创建者 user_id；空 = 历史库/未归属
-    shared: bool = False         # True = 所有登录成员可读；只有管理员可改
+    shared: bool = False         # True = 所有登录账号可读；只有管理员可改
 
     def problems_for_query(self, query_embed_model: str = "", query_dim: int = 0) -> list[str]:
         """拿这个库去服务「当前查询侧」之前，先问一句：配套吗？返回问题清单，空 = 可用。"""
