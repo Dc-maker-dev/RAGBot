@@ -50,3 +50,20 @@ def test_accounts_register_login(tmp_path, monkeypatch):
     assert user.email == "member@example.com" and token
     assert accounts.resolve(token).email == "member@example.com"
     accounts.reset()
+
+
+def test_knowledge_base_isolation_matrix():
+    from types import SimpleNamespace
+    from design_crane.serve import _kb_allowed
+    from ragbot.kb import KBMeta
+
+    alice = SimpleNamespace(id="alice", is_admin=False)
+    bob = SimpleNamespace(id="bob", is_admin=False)
+    admin = SimpleNamespace(id="root", is_admin=True)
+    private = KBMeta(kb_id="p", path=".", owner="alice", shared=False)
+    shared = KBMeta(kb_id="s", path=".", owner="alice", shared=True)
+    legacy = KBMeta(kb_id="l", path=".")
+    assert _kb_allowed(private, alice, write=True)
+    assert _kb_allowed(private, alice) and not _kb_allowed(private, bob)
+    assert _kb_allowed(shared, bob) and not _kb_allowed(shared, bob, write=True)
+    assert not _kb_allowed(legacy, alice) and _kb_allowed(legacy, admin)
