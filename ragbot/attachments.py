@@ -8,7 +8,7 @@ import subprocess
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, is_zipfile
 
-from ragbot.webtext import join_broken_lines
+from ragbot.webtext import join_broken_lines, strip_word_fields
 
 
 class UnsupportedAttachment(ValueError):
@@ -189,7 +189,7 @@ def extract_attachment(path: Path) -> tuple[str, dict]:
         ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
         paragraphs = [''.join(t.text or '' for t in p.findall('.//w:t', ns))
                       for p in root.findall('.//w:p', ns)]
-        return join_broken_lines('\n'.join(paragraphs)), {
+        return strip_word_fields(join_broken_lines(chr(10).join(paragraphs))), {
             'extractor': 'stdlib zipfile + ElementTree OOXML',
             'limits': '仅正文段落文字；不承诺图形/页眉页脚/表格列关系'}
     if ext == '.doc':
