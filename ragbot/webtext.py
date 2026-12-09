@@ -94,28 +94,74 @@ def html_to_text(raw: bytes, encoding: str | None = None) -> str:
 # 原文一半就放弃——宁可留一点噪声，也不要把正文切没了。
 # ---------------------------------------------------------------------------
 _SITE_CHROME = ('网站无障碍', '网站支持IPV6', '栏目导航', '当前位置：', '点击量：')
+# 菜单项按“整行完全相等”过滤；正文里出现这些词不会被误删。
+_SITE_NAV_LINES = frozenset({
+    '网站无障碍', '网站支持IPV6', '省政务服务', '我要看', '我要办', '我要问', '更多',
+    '栏目导航', '首页', '资讯中心', '政务公开', '政务服务', '政民互动', '业务子网',
+    '专题专栏', '移动应用', '要闻动态', '公示公告', '就业创业', '社会保险',
+    '人才人事', '劳动关系', '政策解读', '个人求职登记', '流动人员人事档案证明出具',
+    '省海外高层次人才居住证申领', '劳动人事争议调解申请', '劳动保障监察投诉登记',
+    '劳动保障监察举报登记', '厅长信箱', '劳动维权', '网上咨询', '行政许可/行政处罚公示',
+})
+_FONT_LINE = re.compile(r'^字体\s*[:：]\s*\[\s*小\s*中\s*大\s*\]$')
+_EMPTY_META = re.compile(r'^(?:来源|点击量)\s*[:：]\s*$')
 
+
+def _is_site_nav_line(line: str) -> bool:
+    value = line.strip()
+    if not value:
+        return False
+    if value in _SITE_NAV_LINES:
+        return True
+    if value.startswith(('当前位置：', '当前位置:')) or value.startswith('>'):
+        return True
+    if _FONT_LINE.match(value) or _EMPTY_META.match(value):
+        return True
+    return (' > ' in value and len(value) < 200
+            and ('首页' in value or '新闻中心' in value or '专题' in value))
 
 def strip_site_chrome(text: str, limit: int = 1200) -> str:
-    """去掉页面顶部的站点导航；没有标记就原样返回。"""
+    """去掉页面顶部的站点导航；没有标记就原样返回。
+
+    按“整行”删除菜单项，而不是从最后一个标记一刀切——江苏 2027 的
+    6 个前言切片很短，一刀切会把标题和发布日期一起切掉。只在前 1200 字
+    出现两个以上标记时启动，且清理后正文太短就放弃。
+    """
     if not isinstance(text, str) or not text:
         return text
     head = text[:limit]
-    positions = [head.rfind(marker) for marker in _SITE_CHROME if marker in head]
-    if len(positions) < 2:
+    if sum(marker in head for marker in _SITE_CHROME) < 2:
         return text
-    cut = max(positions)
-    end = text.find('\n', cut)
-    if end == -1 or end > limit:
-        end = cut
-        for marker in _SITE_CHROME:
-            if text.startswith(marker, cut):
-                end = cut + len(marker)
-                break
-    rest = text[end:].lstrip(' \t\r\n：:>')
-    if not rest or len(rest) < len(text) * 0.5:
+    out: list[str] = []
+    removed = 0
+    for line in text.splitlines():
+        value = line.strip()
+        if _is_site_nav_line(line):
+            removed += 1
+            continue
+        if '相关文件' in value and len(out) == 0:
+            # 江苏站点的第一行是“厅名 相关文件 公告标题”，只保留标题。
+            value = value.split('相关文件', 1)[1].strip(' ：:')
+            if value:
+                out.append(value)
+            removed += 1
+            continue
+        out.append(line)
+    cleaned = chr(10).join(out).strip()
+    if removed < 2 or len(cleaned) < max(20, int(len(text) * 0.05)):
         return text
-    for marker in _SITE_CHROME[:2]:
-        if marker in rest[:limit]:
-            return text
-    return rest
+    # 同一标题可能同时出现在页头和面包屑后面，保留第一处。
+    title = next((line.strip() for line in out if line.strip()), '')
+    if title:
+        seen_title = False
+        deduped = []
+        for line in out:
+            if line.strip() == title:
+                if seen_title:
+                    continue
+                seen_title = True
+            deduped.append(line)
+        cleaned = chr(10).join(deduped).strip()
+    if any(marker in cleaned[:limit] for marker in _SITE_CHROME):
+        return text
+    return cleaned
