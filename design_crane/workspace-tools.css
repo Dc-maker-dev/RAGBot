@@ -8,3 +8,12 @@
 @media(max-width:767px){.workspace-nav>.answer-search-trigger{padding:7px;min-width:36px}.answer-search-trigger span{display:none}.header-left .current-thread{max-width:110px}.answer-search-panel{top:60px;right:12px;max-height:calc(100dvh - 74px)}.answer-search-results{max-height:55dvh}.settings-dialog{width:calc(100% - 20px);max-height:94dvh;border-radius:22px}.settings-dialog .dialog-head{height:64px;padding:16px 20px}.settings-dialog .dialog-head h2{font-size:22px}.settings-dialog #dialog-body{max-height:calc(94dvh - 64px)}.settings-body{width:100%;padding:22px 20px 30px}.settings-layout{min-height:570px}.settings-art{background-position:right bottom;opacity:.22}.settings-art>span{display:none}.settings-art:after{background:linear-gradient(180deg,var(--canvas),transparent)}.settings-row{min-height:55px;padding:13px}.settings-row>small{font-size:10px}.settings-account{padding:16px}.appearance-options{gap:12px}.theme-swatch{height:65px}.search-panel-head input{font-size:14px}.search-panel-head .icon-button{width:40px;height:40px}.search-panel-foot{font-size:9px}.search-panel-meta{font-size:10px}.restore-chat{min-height:44px}.settings-back{min-height:44px}.profile-avatar{min-width:44px;height:44px}.settings-art:after{content:''}}
 .settings-art{background-position:right center}
 @media(prefers-reduced-motion:reduce){.answer-search-panel{animation:none}}
+
+/* 阅读字号：三段式，只影响正文，不缩放界面 */
+.settings-reading-size{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.settings-reading-size label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border:1px solid var(--line);border-radius:9px;font-size:12px;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.settings-reading-size label:has(input:checked){border-color:var(--blue);background:var(--soft);color:var(--ink)}
+.settings-reading-size input{accent-color:var(--blue)}
+.reading-size-sample{font-family:var(--serif);line-height:1}
+.reading-size-small{font-size:13px}.reading-size-standard{font-size:16px}.reading-size-large{font-size:19px}
+@media(max-width:767px){.settings-reading-size{padding:10px;gap:6px}.settings-reading-size label{min-height:46px;font-size:11px}}

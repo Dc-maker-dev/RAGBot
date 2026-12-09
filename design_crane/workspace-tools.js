@@ -6,12 +6,18 @@ function initializePreferences(){
   if(!['light','dark','system'].includes(state.preferences.appearance))state.preferences.appearance='light';
   if(!['glm-4-flash','glm-4-air'].includes(state.preferences.model))state.preferences.model='glm-4-flash';
   if(!['auto','always','off'].includes(state.preferences.taskPolicy))state.preferences.taskPolicy='auto';
+  if(!['small','standard','large'].includes(state.preferences.readingSize))state.preferences.readingSize='standard';
   applyAppearance();
+  applyReadingSize();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(state.preferences.appearance==='system')applyAppearance();});
 }
 function applyAppearance(){
   const choice=state.preferences.appearance;
   document.documentElement.dataset.theme=choice==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):choice;
+}
+function applyReadingSize(){
+  const size=['small','standard','large'].includes(state.preferences.readingSize)?state.preferences.readingSize:'standard';
+  document.documentElement.dataset.readingSize=size;
 }
 function closeSearch(restoreFocus=false){
   $('#answer-search-panel')?.remove();

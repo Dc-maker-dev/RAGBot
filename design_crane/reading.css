@@ -206,3 +206,20 @@ select:focus-visible,select.field:focus-visible,.settings-select:focus-visible{o
 @keyframes wait-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-2px)}}
 .generation-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;color:var(--muted);font-size:13px}
 .generation-wait .stage-orbit i{width:7px;height:7px;background:var(--blue)}
+
+/* 阅读字号：由「设置 → 问答偏好」控制 */
+:root{--reading-answer:15px;--reading-reader:14px;--reading-note:13px;--reading-h2:21px;--reading-h3:18px;--reading-h4:16px}
+:root[data-reading-size="small"]{--reading-answer:14px;--reading-reader:13px;--reading-note:12px;--reading-h2:20px;--reading-h3:17px;--reading-h4:15px}
+:root[data-reading-size="large"]{--reading-answer:17px;--reading-reader:16px;--reading-note:15px;--reading-h2:23px;--reading-h3:20px;--reading-h4:17px}
+.answer-prose{font-size:var(--reading-answer)}
+.answer-prose h2{font-size:var(--reading-h2)}
+.answer-prose h3{font-size:var(--reading-h3)}
+.answer-prose h4{font-size:var(--reading-h4)}
+.assistant-live.markdown-live .answer-prose{font-size:var(--reading-answer)}
+.reader-text{font-size:var(--reading-reader)}
+.note-prose{font-size:var(--reading-note)}
+@media(max-width:767px){
+  :root{--reading-answer:14px;--reading-reader:14px;--reading-note:13px;--reading-h2:19px;--reading-h3:17px;--reading-h4:15px}
+  :root[data-reading-size="small"]{--reading-answer:13px;--reading-reader:13px;--reading-note:12px;--reading-h2:18px;--reading-h3:16px;--reading-h4:14px}
+  :root[data-reading-size="large"]{--reading-answer:16px;--reading-reader:16px;--reading-note:15px;--reading-h2:21px;--reading-h3:19px;--reading-h4:16px}
+}
