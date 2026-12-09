@@ -406,6 +406,20 @@ function studioAction(button){
   if(action==='open-evidence'){const ref=Number(button.dataset.ref);if(studio.panel==='reader'&&studio.reader?.citation?.turnId===button.dataset.turn&&studio.reader.citation.ref===ref)closeStudioPanel();else openSourcePanel(button.dataset.turn,ref);return true;}
   if(action==='settings-language'){openSettings('language');return true;}
   if(action==='settings-api'){openSettings('api');return true;}
+  if(action==='settings-api-test'){
+    const key=$('#settings-api-key')?.value.trim()||'';
+    const model=$('#settings-api-model')?.value||'glm-4-flash';
+    const status=$('#settings-api-status');
+    const label=button.textContent;
+    button.disabled=true;button.textContent='测试中…';
+    if(status)status.textContent='正在测试连接…';
+    RagbotApi.testLlmSettings(key||undefined,model).then(data=>{
+      if(status)status.textContent='连接成功，模型回复：'+(data.reply||'可用');
+    }).catch(error=>{
+      if(status)status.textContent='连接失败：'+(error.message||'未知原因');
+    }).finally(()=>{button.disabled=false;button.textContent=label;});
+    return true;
+  }
   if(action==='toggle-right-dock'){if(studio.panel){closeStudioPanel();if(innerWidth>=1440){state.preferences.rightClosed=true;persist();}applyRightDock(true);return true;}if(innerWidth<1440){if(studio.panel==='overview')closeStudioPanel();else showStudioPanel('overview',panelHeader('资料概要')+'<div class="studio-panel-scroll">'+overviewBody()+'</div>');return true;}state.preferences.rightClosed=!state.preferences.rightClosed;persist();applyRightDock(true);return true;}
   if(action==='copy-answer'&&turn){copied(readableAnswer(turn),'已复制回答。');return true;}
   if(action==='open-workbench-tools'){openWorkbenchTools();return true;}
@@ -470,7 +484,7 @@ document.addEventListener('submit',async event=>{
     const model=$('#settings-api-model')?.value||'';
     const status=$('#settings-api-status');
     if(submit)submit.disabled=true;
-    try{const data=await RagbotApi.saveLlmSettings(key||undefined,model);if(model){state.preferences.model=model;persist();}if(status)status.textContent=data.has_key?'已保存，之后会使用你的 Key':'已保存，当前使用服务器配置';if($('#settings-api-key'))$('#settings-api-key').value='';toast('API 设置已保存');}
+    try{const data=await RagbotApi.saveLlmSettings(key||undefined,model);if(model){state.preferences.model=model;persist();}if(status)status.textContent=data.has_key?'已保存，之后会使用你的 Key':'已保存，当前使用服务器配置';if($('#settings-api-key'))$('#settings-api-key').value='';}
     catch(error){if(status)status.textContent='保存失败：'+(error.message||'未知原因');}
     finally{if(submit)submit.disabled=false;}
     return;

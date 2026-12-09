@@ -1522,9 +1522,8 @@ class Handler(SimpleHTTPRequestHandler):
                 build_graph.cache_clear()
             try:
                 _require_kb(kb_id, user)
-                from ragbot.credentials import use_api_key
-                with use_api_key(_user_api_key(user)):
-                    data = build_graph(kb_id, max(20, min(100, limit)), force)
+                # 知识网络是词共现统计，不调用模型；不需要 API Key。
+                data = build_graph(kb_id, max(20, min(100, limit)), force)
                 from ragbot.kb import find_kb
                 meta = find_kb(kb_id)
                 data["kb_name"] = (meta.display_name or meta.kb_id) if meta else kb_id

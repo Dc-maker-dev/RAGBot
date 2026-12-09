@@ -826,6 +826,8 @@ function accountSettingsBody() {
       <p class="form-error" id="settings-password-error" hidden></p>
       <button class="primary" type="submit">保存新密码</button>
     </form>
+    <h3 class="settings-group-title">登录</h3>
+    <div class="settings-group"><button class="settings-row" data-action="logout"><span>退出登录</span><small>当前设备</small></button></div>
     <p class="settings-section-note">改完密码后，其它设备上的登录会立即失效，这台设备保持登录。</p>`;
 }
 
@@ -1014,6 +1016,8 @@ auth = function (mode) {
       <input id="auth-email" class="field" type="email" placeholder="name@example.com" autocomplete="username" required>
       <label class="form-label" for="auth-password">密码</label>
       <input id="auth-password" class="field" type="password" placeholder="${isRegister ? '至少 8 位' : '请输入密码'}" autocomplete="${isRegister ? 'new-password' : 'current-password'}" required>
+      ${isRegister ? `<label class="form-label" for="auth-password-confirm">确认密码</label>
+      <input id="auth-password-confirm" class="field" type="password" placeholder="再输一次密码" autocomplete="new-password" required>` : ''}
       <p class="form-error" id="auth-error" hidden></p>
       <button class="primary" type="submit">${isRegister ? '注册' : '登录'}</button>
     </form>
@@ -1029,9 +1033,15 @@ document.addEventListener('submit', async (event) => {
   const mode = form.dataset.mode;
   const email = $('#auth-email').value.trim();
   const password = $('#auth-password').value;
+  const confirm = $('#auth-password-confirm')?.value || '';
   const errorBox = $('#auth-error');
   const button = form.querySelector('button.primary');
   errorBox.hidden = true;
+  if (mode === 'register' && password !== confirm) {
+    errorBox.textContent = '两次输入的密码不一致。';
+    errorBox.hidden = false;
+    return;
+  }
   button.disabled = true;
   try {
     const data = mode === 'register'

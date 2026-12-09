@@ -51,7 +51,7 @@ window.RagbotMindmap = (() => {
   }
 
   function mindWidth(label) {
-    return Math.min(320, Math.max(110, 36 + String(label || '').length * 14.4 + 26));
+    return Math.round(Math.min(320, Math.max(110, 36 + String(label || '').length * 14.4 + 26)));
   }
   function mindLabel(node) {
     const text = String((node && node.title) || '');
@@ -78,7 +78,7 @@ window.RagbotMindmap = (() => {
         y = cursor * MIND_ROW + MIND_ROW / 2;
         cursor++;
       }
-      nodes.push({ key, node, depth, y, parent: parent ? pathKey(parent) : '',
+      nodes.push({ key, node, depth, y: Math.round(y), parent: parent ? pathKey(parent) : '',
         w: mindWidth(mindLabel(node)), open: kids.length > 0,
         hasKids: !!(node.children && node.children.length) });
       return y;
@@ -88,7 +88,7 @@ window.RagbotMindmap = (() => {
     for (const row of nodes) widths[row.depth] = Math.max(widths[row.depth] || 0, row.w);
     const xs = [0];
     for (let depth = 1; depth < widths.length; depth++) xs[depth] = xs[depth - 1] + widths[depth - 1] + MIND_GAP;
-    for (const row of nodes) row.x = xs[row.depth];
+    for (const row of nodes) row.x = Math.round(xs[row.depth]);
     const height = Math.max(MIND_ROW, cursor * MIND_ROW) + 48;
     const width = (xs[widths.length - 1] || 0) + (widths[widths.length - 1] || 0) + 70;
     return { nodes, links, width, height, byKey: Object.fromEntries(nodes.map(row => [row.key, row])) };
@@ -116,7 +116,7 @@ window.RagbotMindmap = (() => {
       parts.push(`<g class="mind-node" data-action="mind-open" data-key="${esc(key)}" data-depth="${depth}" transform="translate(${x} ${y})">` +
         `<title>${esc(node.title || '')}</title>` +
         `<rect class="mind-pill" x="0" y="${-MIND_H / 2}" width="${w}" height="${MIND_H}" rx="12"/>` +
-        `<text class="mind-title" x="19" y="5.5">${esc(mindLabel(node))}</text>` +
+        `<text class="mind-title" x="19" y="5">${esc(mindLabel(node))}</text>` +
         toggle + `</g>`);
     }
     return `<div class="mindmap-stage"><svg class="mind" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="知识导图"><g id="mind-viewport">${parts.join('')}</g></svg>` +

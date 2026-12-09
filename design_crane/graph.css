@@ -9,14 +9,15 @@
 .graph-stage{position:relative;height:min(68vh,660px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--paper) 94%,#fff);overflow:hidden}
 .graph-svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .graph-svg:active{cursor:grabbing}
-.graph-link{stroke:color-mix(in srgb,var(--blue) 42%,var(--line));stroke-linecap:round;transition:opacity .2s}
+.graph-link{stroke:color-mix(in srgb,var(--blue) 52%,var(--line));stroke-linecap:round;shape-rendering:geometricPrecision;transition:opacity .2s}
 .graph-node{cursor:pointer}
 .graph-dot{stroke:color-mix(in srgb,#fff 75%,var(--line));stroke-width:1.5;transition:stroke .18s,filter .18s,r .18s}
 .graph-node:hover .graph-dot,.graph-node.hover .graph-dot{stroke:var(--rust);stroke-width:2;filter:drop-shadow(0 3px 8px #31352f33)}
 .graph-node.active .graph-dot{stroke:var(--rust);stroke-width:2.4;filter:drop-shadow(0 4px 12px #31352f40)}
 .graph-node.dim{opacity:.16}
-.graph-label{font:11px var(--sans);fill:#34424a;pointer-events:none;transition:opacity .2s;paint-order:stroke;stroke:color-mix(in srgb,var(--paper) 92%,#fff);stroke-width:3px;stroke-linejoin:round}
+.graph-label{font:11px var(--sans);fill:var(--ink);pointer-events:none;transition:opacity .2s;paint-order:stroke;stroke:color-mix(in srgb,var(--paper) 92%,#fff);stroke-width:3px;stroke-linejoin:round;text-rendering:geometricPrecision}
 .graph-node.active .graph-label,.graph-node.hover .graph-label{fill:var(--ink);font-weight:600}
+:root[data-theme="dark"] .graph-link{stroke:color-mix(in srgb,var(--blue) 85%,#fff)}
 .graph-controls{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:7px}
 .graph-controls button{width:36px;height:36px;border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:color-mix(in srgb,#fff 94%,transparent);color:#3f4a63;font:16px/1 var(--sans);box-shadow:0 4px 14px #31352f1f;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .graph-controls button:hover{transform:translateY(-1px);box-shadow:0 7px 18px #31352f2b}

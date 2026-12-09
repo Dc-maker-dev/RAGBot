@@ -85,7 +85,7 @@ function openSettings(section='home'){
   if(section==='voice')body=`<div class="settings-group"><div class="settings-info-row"><span>识别语言</span><strong>中文</strong></div><div class="settings-info-row"><span>自动发送</span><strong>关闭</strong></div></div><p class="settings-section-note">点击输入框的麦克风，再主动开始识别。仅在需要时请求权限，识别文字先放入输入框；支持情况由浏览器决定。</p>`;
   if(section==='account')body=(typeof accountSettingsBody==='function')?accountSettingsBody():'<p class="settings-section-note">账号设置暂不可用。</p>';
   if(section==='tools')body=(typeof toolsSettingsBody==='function')?toolsSettingsBody():'<p class="settings-section-note">工具清单暂不可用。</p>';
-  const titles={home:'设置',archives:'已归档聊天',profile:'个人资料',data:'数据与隐私',answer:'问答偏好',voice:'语音输入',account:'账号与安全',tools:'工具清单'};
+  const titles={home:'设置',archives:'已归档聊天',profile:'个人资料',data:'数据与隐私',answer:'问答偏好',voice:'语音输入',account:'账号与安全',tools:'工具清单',api:'API 接入',language:'文字显示'};
   showDialog(titles[section],`<div class="settings-layout"><div class="settings-body">${body}</div></div>`);
   $('#dialog').classList.add('settings-dialog');
   $('#dialog .dialog-head').innerHTML=`${section!=='home'?`<button class="settings-header-back" data-action="settings-home" aria-label="返回设置">${icon('chevron')}设置</button>`:''}<h2 id="dialog-title">${titles[section]}</h2>${section==='profile'?`<button class="icon-button settings-save" id="save-profile" data-action="save-profile" aria-label="保存资料" title="保存资料">${icon('check')}</button>`:`<button class="icon-button" data-action="close-dialog" aria-label="关闭弹窗">${icon('close')}</button>`}`;
