@@ -130,7 +130,7 @@ def strip_site_chrome(text: str, limit: int = 1200) -> str:
     if not isinstance(text, str) or not text:
         return text
     head = text[:limit]
-    if sum(marker in head for marker in _SITE_CHROME) < 2:
+    if sum(marker in head for marker in _SITE_CHROME) < 2 and '当前位置：' not in head:
         return text
     out: list[str] = []
     removed = 0
@@ -165,3 +165,54 @@ def strip_site_chrome(text: str, limit: int = 1200) -> str:
     if any(marker in cleaned[:limit] for marker in _SITE_CHROME):
         return text
     return cleaned
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-09：页脚栏目 + Word 目录域代码
+# ---------------------------------------------------------------------------
+_FOOTER_MARKERS = ('版权所有', 'ICP备案', 'ICP备', '网站地图', '主办单位',
+                   '联系我们', '关闭本页', '打印本页', '省政务服务',
+                   '川公安备', '使用帮助', '网站声明', '分享到')
+
+
+def strip_page_furniture(text: str) -> str:
+    """删掉网页页脚/打印条等整行噪声；正文内容保留。"""
+    if not isinstance(text, str) or not text:
+        return text
+    out, removed = [], 0
+    pos = 0
+    for line in text.splitlines():
+        value = line.strip()
+        if (value.startswith(('当前位置：', '当前位置:')) or value.startswith('> ')) and pos < 1200:
+            removed += 1
+            pos += len(line) + 1
+            continue
+        # 只删“整行就是页脚”的行；正文里的“保持联系方式畅通”不能动。
+        marker = next((m for m in _FOOTER_MARKERS
+                       if value == m or value.startswith(m)
+                       or (m in ('关闭本页', '打印本页') and m in value)), None)
+        if marker and len(value) < 300 and pos > len(text) * 0.5:
+            removed += 1
+            pos += len(line) + 1
+            continue
+        out.append(line)
+        pos += len(line) + 1
+    if not removed:
+        return text
+    cleaned = chr(10).join(out).strip()
+    if len(cleaned) < max(20, int(len(text) * 0.2)):
+        return text
+    return cleaned
+
+
+def strip_word_fields(text: str) -> str:
+    """清掉 Word 目录/交叉引用域代码，保留显示文字。"""
+    if not isinstance(text, str) or not text:
+        return text
+    bs2 = chr(92) * 2
+    out = re.sub(r'HYPERLINK\s+' + bs2 + r'l\s+_Toc\d+\s*', '', text)
+    out = re.sub(r'HYPERLINK\s+"[^"]*"(?:\s+' + bs2 + r't\s+"[^"]*")?', '', out)
+    out = re.sub(r'PAGEREF\s+_Toc\d+(?:\s+\d+)?', '', out)
+    out = re.sub(r'TOC\s+' + bs2 + r'o\s+"[^"]*"\s+' + bs2 + r'h\s+' + bs2 + r'u\s*', '', out)
+    out = re.sub(r'[ 	]+' + chr(10), chr(10), out)
+    return out
