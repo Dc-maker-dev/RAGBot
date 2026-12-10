@@ -194,6 +194,42 @@ def _user_api_key(user) -> str:
     raise PermissionError("请先在「设置 → API 接入」填写你自己的智谱 API Key")
 
 
+# ---------------------------------------------------------------------------
+# 网页端会话记忆（2026-12-10）
+#   只保留上一轮的「地区 / 年度 / 事项」三个槽位，用来接"那广东呢"这种省略追问；
+#   **不保存历史答案**，下一轮仍然只依据本轮检索到的证据，避免错误跨轮传播。
+#   键是（用户 id, 前端会话 id）：换用户、换会话都不会串。2 小时不用就丢，
+#   进程重启也丢——网页里的对话记录不受影响，丢的只是这一层继承。
+# ---------------------------------------------------------------------------
+_SESSIONS: dict = {}
+_SESSION_LOCK = threading.Lock()
+_SESSION_TTL = 2 * 60 * 60
+_SESSION_MAX = 1000
+
+
+def _session_for(user, payload):
+    """按（用户, 会话 id）取一个 SessionState 和它自己的锁。"""
+    session_id = str(payload.get("session_id") or "").strip()[:80]
+    if not session_id:
+        return None, None
+    key = (getattr(user, "id", "") or "", session_id)
+    now = time.time()
+    with _SESSION_LOCK:
+        entry = _SESSIONS.get(key)
+        if entry is None or now - entry["seen"] > _SESSION_TTL:
+            from ragbot.session import SessionState
+
+            entry = {"state": SessionState(), "seen": now, "lock": threading.Lock()}
+            _SESSIONS[key] = entry
+            if len(_SESSIONS) > _SESSION_MAX:
+                stale = sorted(_SESSIONS.items(), key=lambda item: item[1]["seen"])
+                for old_key, _ in stale[: max(1, _SESSION_MAX // 5)]:
+                    if old_key != key:
+                        _SESSIONS.pop(old_key, None)
+        entry["seen"] = now
+        return entry["state"], entry["lock"]
+
+
 def _ask(payload, user=None):
     _load_env()
     from ragbot.flow import answer
@@ -233,9 +269,19 @@ def _ask(payload, user=None):
     from ragbot.llm import use_model
     from ragbot.credentials import use_api_key
 
+    # 会话记忆：只把槽位传下去，历史答案不进上下文（见 _session_for 的说明）
+    session, session_lock = _session_for(user, payload)
+
+    def _run_answer():
+        return answer(question, kb_id=kb_id, kb_ids=kb_ids, style=style,
+                      user_id=user.id if user else "", session=session, **progress_options)
+
     with use_api_key(_user_api_key(user)), use_model(model):
-        result = answer(question, kb_id=kb_id, kb_ids=kb_ids, style=style,
-                        user_id=user.id if user else "", **progress_options)
+        if session_lock is not None:
+            with session_lock:
+                result = _run_answer()
+        else:
+            result = _run_answer()
     elapsed = (time.perf_counter() - started) * 1000
     evidence = result.get("evidence") or []
     confidence = result.get("confidence") or {}

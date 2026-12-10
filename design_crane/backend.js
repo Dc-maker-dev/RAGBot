@@ -245,7 +245,7 @@ async function sendQuestion() {
     const ids = kbIds();
     const payload = Object.assign(
       Array.isArray(ids) ? { question: q, kb_ids: ids } : { question: q, kb_id: ids || '' },
-      { style: state.answerStyle || '', model: state.preferences?.model || 'glm-4-flash' },
+      { style: state.answerStyle || '', model: state.preferences?.model || 'glm-4-flash', session_id: session.id },
       state.preferences?.taskPolicy === 'off' ? { auto_task: false } : {}
     );
     window.__ragbotLive = new AbortController();

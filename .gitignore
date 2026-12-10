@@ -14,10 +14,14 @@ data/*
 !data/kb_registry.json
 !data/builtin/
 !data/builtin/**
+# 卷面结构 / 官方例题：题库页和卷面页要读，部署后必须自带
+!data/exam/
+!data/exam/**
 incoming_raw/
 *.sqlite
 *.sqlite3
 *.jsonl
+!data/exam/examples.jsonl
 *.pdf
 *.docx
 *.doc
