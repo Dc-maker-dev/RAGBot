@@ -60,6 +60,8 @@
 
 ## 二、Windows 傻瓜式安装
 
+> **拿到的是压缩包？** 解压后直接从「3. 建虚拟环境」开始，跳过下面的 `git clone` 和 `git lfs pull`——代码和内置知识库都已经在包里。
+
 ### 1. 装 Python 3.11
 
 到 <https://www.python.org/downloads/> 下载 **Python 3.11**，安装时勾选 **Add Python to PATH**。
@@ -70,7 +72,7 @@
 python --version
 ```
 
-应显示 `Python 3.11.x`。如果显示 3.13 也可以先试；遇到依赖问题再装 3.11。
+应显示 `Python 3.11.x`。**请务必用 3.11**：本项目锁定的 numpy 1.26.4 没有 3.13 的安装包，3.12 也未验证。
 
 ### 2. 下载代码（需要 Git LFS）
 
