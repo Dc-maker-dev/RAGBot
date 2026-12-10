@@ -8,6 +8,7 @@
 - 每个账号只能看到公共库和自己上传的库；
 - 仓库内置的行测主库在 `data/builtin/policy_cn_exam`，通过 Git LFS 存储；`data/kb_registry.json` 已登记，登录后可直接使用（只读）；
 - 卷面结构与官方例题在 `data/exam/`（`exam_structure.json`、`examples.jsonl`），随仓库提供，题库页和卷面页开箱可看；
+- 成绩单 / 信任页的评测快照在 `data/trust/trust.json`，随仓库提供；口径以文件里的 note 和 boundaries 为准；
 - 不要把 `data/`、`.env` 或任何 Key 提交到公开仓库。
 
 搬运行测主库时，把整个库目录（含 `chroma.sqlite3`、`kb_meta.json`）放到

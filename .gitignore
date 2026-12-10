@@ -17,6 +17,9 @@ data/*
 # 卷面结构 / 官方例题：题库页和卷面页要读，部署后必须自带
 !data/exam/
 !data/exam/**
+# 成绩单 / 信任页的评测快照
+!data/trust/
+!data/trust/**
 incoming_raw/
 *.sqlite
 *.sqlite3
