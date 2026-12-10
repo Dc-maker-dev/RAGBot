@@ -14,4 +14,13 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-web.txt
-      - run: pytest tests -q
+      - name: pytest
+        run: |
+          set +e
+          pytest tests -q --tb=line > pytest.log 2>&1
+          status=$?
+          grep -E "^(FAILED|ERROR)" pytest.log | while IFS= read -r line; do
+            echo "::error title=pytest::$line"
+          done
+          cat pytest.log
+          exit $status
