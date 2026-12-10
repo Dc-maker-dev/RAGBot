@@ -208,8 +208,16 @@ Windows 第一次可能会弹防火墙提示，选择允许「专用网络」。
 **pip 安装报编码错误**
 用 Python 3.11，并确认 `requirements-web.txt` 是仓库原文件（不要用记事本另存成 GBK）。
 
-**启动提示没有 API Key**
-检查 `.env` 是否在仓库根目录、变量名是否 `ZHIPUAI_API_KEY`；或登录后到设置里填。
+**PowerShell 提示“禁止运行脚本”**
+激活虚拟环境被拦下时，可以不激活，直接用绝对路径装依赖并启动：
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements-web.txt
+.venv\Scripts\python design_crane\serve.py --port 8863
+```
+
+**启动提示没有 API Key / 提问提示先填 Key**
+普通账号在「设置 → API 接入」填自己的 Key；`.env` 里的 Key 只有管理员账号会用到，普通账号即使写了 `.env` 也要在设置页填一次。
 
 **上传后一直“处理中”**
 看启动终端是否有报错；PDF 可能是扫描版（没有文字层），本项目不做 OCR，需要先转文字。
