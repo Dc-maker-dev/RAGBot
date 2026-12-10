@@ -38,6 +38,7 @@ class ServeSessionWiringTest(unittest.TestCase):
 
     def _ask(self, question, session_id, user=USER_A):
         from ragbot.flow import answer as real_answer
+        import ragbot.llm  # noqa: F401  先导入，干净环境里 patch 才能找到模块属性
 
         captured = []
 
